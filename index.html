@@ -1132,9 +1132,7 @@
 
     function shareAppLinkOnWhatsApp() {
       const appUrl = window.location.href.split('#')[0];
-      const msg = `*Ultimate Tracker — Goosebumps Ultimate*
-Open & install our tournament performance tracker app:
-${appUrl}`;
+      const msg = `*Ultimate Tracker — Goosebumps Ultimate*\nOpen & install our tournament performance tracker app:\n${appUrl}`;
       openWhatsAppText(msg);
     }
 
@@ -1601,8 +1599,7 @@ ${appUrl}`;
         if (p.strengthTags) lines.push(`   ✅ Well: ${p.strengthTags}`);
         if (errs.length) lines.push(`   ⚠️ Lacked: ${errs.join(', ')}`);
       });
-      openWhatsAppText(lines.join('
-'));
+      openWhatsAppText(lines.join('\n'));
     }
 
     function selectMatchByIndex(mIdx) {
@@ -1800,8 +1797,7 @@ ${appUrl}`;
         `✅ *What Went Well:* ${d.topStrengthsPlain}`,
         `🎯 *Focus Areas:* ${d.topLacksPlain.length ? d.topLacksPlain.join(' | ') : 'Clean execution'}`
       ];
-      openWhatsAppText(lines.join('
-'));
+      openWhatsAppText(lines.join('\n'));
     }
 
     function selectDayFeedback(day) {
