@@ -1,0 +1,2119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b132b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ultimate Tracker" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-512.png" />
+  <title>Ultimate Tracker by Goosebumps Ultimate</title>
+  <style>
+    :root {
+      --bg: #0b132b;
+      --surface: #131c38;
+      --card: #1c2541;
+      --bubble-in: #1b2845;
+      --bubble-out: #113a3a;
+      --border: #2a375c;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --wa-green: #25d366;
+      --primary: #10b981;
+      --crimson: #e63946;
+      --amber: #f59e0b;
+      --danger: #ef4444;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+    body {
+      padding: 64px 12px 84px;
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    /* Native App Top Bar (WhatsApp-style App Header) */
+    .app-topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: calc(58px + env(safe-area-inset-top));
+      padding-top: env(safe-area-inset-top);
+      background: #0f1938;
+      border-bottom: 1px solid var(--border);
+      z-index: 120;
+      display: flex;
+      align-items: center;
+    }
+    .topbar-inner {
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 0 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1.5px solid var(--crimson);
+      flex-shrink: 0;
+    }
+    .brand-titles h1 {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+    .brand-titles .byline {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: #fca5a5;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .pill-status {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+    }
+    .icon-action-btn {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid var(--primary);
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+    }
+
+    /* Native App Bottom Navigation Bar (Like WhatsApp) */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: calc(64px + env(safe-area-inset-bottom));
+      padding-bottom: env(safe-area-inset-bottom);
+      background: #0f1938;
+      border-top: 1px solid var(--border);
+      z-index: 120;
+      display: flex;
+      justify-content: center;
+    }
+    .bottom-nav-inner {
+      width: 100%;
+      max-width: 640px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .bnav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.69rem;
+      font-weight: 700;
+      cursor: pointer;
+      position: relative;
+    }
+    .bnav-icon {
+      font-size: 1.18rem;
+      line-height: 1;
+      padding: 4px 14px;
+      border-radius: 16px;
+      transition: background 0.15s;
+    }
+    .bnav-item.active {
+      color: #ffffff;
+    }
+    .bnav-item.active .bnav-icon {
+      background: rgba(230, 57, 70, 0.28);
+      color: #ff758f;
+    }
+    .bnav-badge {
+      position: absolute;
+      top: 6px;
+      right: calc(50% - 22px);
+      background: var(--wa-green);
+      color: #052e16;
+      font-size: 0.62rem;
+      font-weight: 900;
+      min-width: 16px;
+      height: 16px;
+      border-radius: 9px;
+      padding: 0 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Native Install Banner */
+    .install-banner {
+      display: none;
+      background: linear-gradient(135deg, #1c2541, #2a1829);
+      border: 1px solid var(--crimson);
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .install-banner.show { display: flex; }
+    .install-text { font-size: 0.79rem; line-height: 1.35; color: #f8fafc; }
+    .install-btn {
+      background: var(--crimson);
+      color: #fff;
+      border: none;
+      padding: 9px 13px;
+      border-radius: 9px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .view-section { display: none; }
+    .view-section.active { display: block; }
+
+    /* Match Info Card */
+    .match-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .grid-2-wide { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
+    label {
+      display: block;
+      font-size: 0.66rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 3px;
+      font-weight: 700;
+    }
+    select, input[type="text"] {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+    }
+
+    /* Top Squad Name Selector Grid + Remaining Filter */
+    .roster-selector-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px;
+      margin-bottom: 12px;
+    }
+    .filter-pills {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 9px;
+      flex-wrap: wrap;
+    }
+    .f-pill {
+      padding: 6px 10px;
+      border-radius: 16px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .f-pill.active {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: #3b82f6;
+      color: #93c5fd;
+    }
+    .f-pill.rem-active {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: var(--amber);
+      color: #fcd34d;
+    }
+
+    .name-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    @media (min-width: 460px) {
+      .name-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+    .name-chip {
+      padding: 9px 6px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .name-chip.remaining-chip { border-color: rgba(245, 158, 11, 0.45); }
+    .name-chip.has-data {
+      border-color: rgba(37, 211, 102, 0.65);
+      background: rgba(37, 211, 102, 0.13);
+    }
+    .name-chip.has-data::before {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--wa-green);
+      flex-shrink: 0;
+    }
+    .name-chip.dnp-chip { opacity: 0.4; text-decoration: line-through; }
+    .name-chip.selected {
+      background: var(--crimson);
+      border-color: #ff758f;
+      color: #ffffff;
+      font-weight: 800;
+      box-shadow: 0 0 0 2px rgba(230, 57, 70, 0.35);
+    }
+
+    .add-sub-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px dashed var(--border);
+    }
+    .add-sub-row input { padding: 7px 9px; font-size: 15px; }
+    .add-sub-row button {
+      background: var(--bg);
+      color: var(--primary);
+      border: 1px solid var(--primary);
+      padding: 0 12px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    /* Active Player Focused Card */
+    .player-card {
+      background: var(--card);
+      border: 1px solid var(--crimson);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+    .player-card.dnp {
+      border-color: var(--border);
+      background: var(--surface);
+    }
+    .player-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--border);
+    }
+    .player-title-wrap { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .nav-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .player-name { font-size: 1.08rem; font-weight: 800; color: #fff; }
+    .net-badge {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 12px;
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--text);
+    }
+    .net-badge.pos { background: rgba(37, 211, 102, 0.2); color: #6ee7b7; }
+    .net-badge.neg { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+
+    .dnp-toggle {
+      padding: 7px 11px;
+      border-radius: 20px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--wa-green);
+      background: rgba(37, 211, 102, 0.15);
+      color: #6ee7b7;
+      white-space: nowrap;
+    }
+    .player-card.dnp .dnp-toggle {
+      border-color: var(--muted);
+      background: transparent;
+      color: var(--muted);
+    }
+
+    /* WhatsApp-style Live Player Summary Bubble */
+    .wa-bubble {
+      margin-top: 9px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      border-top-left-radius: 3px;
+      background: var(--bubble-out);
+      border: 1px solid rgba(37, 211, 102, 0.35);
+      font-size: 0.79rem;
+      line-height: 1.48;
+      color: #e2e8f0;
+    }
+    .strip-good { color: #6ee7b7; }
+    .strip-bad { color: #fca5a5; }
+
+    .dnp-banner {
+      padding: 18px 10px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .section-title {
+      font-size: 0.68rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin: 12px 0 6px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+    .section-title.good-title { color: #6ee7b7; }
+    .section-title.to-title { color: #fca5a5; }
+
+    .pill-group { display: flex; flex-wrap: wrap; gap: 7px; }
+    .pill {
+      padding: 7px 13px;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      cursor: pointer;
+      user-select: none;
+    }
+    .pill.active-role { background: #1d4ed8; border-color: #3b82f6; color: #fff; font-weight: 700; }
+
+    .tag-counter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 8px 5px 11px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-size: 0.8rem;
+      user-select: none;
+    }
+    .tag-counter-pill.active-good {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--primary);
+      color: #6ee7b7;
+      font-weight: 700;
+    }
+    .tag-counter-pill.active-lack {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: var(--danger);
+      color: #fca5a5;
+      font-weight: 700;
+    }
+    .tag-label-tap { cursor: pointer; }
+    .tag-mini-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .tag-count-num {
+      min-width: 14px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.84rem;
+    }
+
+    .custom-tag-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 7px;
+    }
+    .custom-tag-row input { padding: 7px 9px; font-size: 15px; }
+    .custom-tag-row button {
+      padding: 0 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .stats-grid { display: grid; grid-template-columns: 1fr; gap: 7px; }
+    @media (min-width: 440px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 6px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-label { font-size: 0.84rem; color: var(--text); }
+    .stat-label.neg { color: #fca5a5; }
+    .stepper { display: flex; align-items: center; gap: 10px; }
+    .stepper button {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .stepper button:active { background: #334155; transform: scale(0.95); }
+    .stepper span { min-width: 22px; text-align: center; font-weight: 800; font-size: 1rem; }
+
+    .note-input { margin-top: 10px; padding: 9px 10px !important; }
+
+    .primary-submit-btn {
+      width: 100%;
+      padding: 15px;
+      border-radius: 12px;
+      border: none;
+      background: var(--wa-green);
+      color: #052e16;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(37, 211, 102, 0.25);
+    }
+
+    /* WhatsApp-Style Chat List & Review Cards */
+    .wa-chat-row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+    }
+    .wa-chat-row.active {
+      border-color: var(--wa-green);
+      background: #172a3a;
+    }
+    .wa-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--crimson);
+      color: #fff;
+      font-weight: 900;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .wa-chat-body { flex: 1; min-width: 0; }
+    .wa-chat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3px;
+    }
+    .wa-chat-title { font-size: 0.94rem; font-weight: 800; color: #fff; }
+    .wa-chat-time { font-size: 0.7rem; color: var(--wa-green); font-weight: 700; }
+    .wa-chat-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .wa-share-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 11px;
+      border: none;
+      background: var(--wa-green);
+      color: #052e16;
+      font-size: 0.92rem;
+      font-weight: 900;
+      cursor: pointer;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .review-selector-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 12px;
+    }
+    .rev-btn {
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .rev-btn.active {
+      background: var(--crimson);
+      border-color: #ff758f;
+      color: #fff;
+    }
+
+    .summary-banner {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .summary-banner h2 {
+      font-size: 1.02rem;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+    .summary-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .kpi-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 7px 4px;
+      text-align: center;
+    }
+    .kpi-val { font-size: 1rem; font-weight: 800; color: #fff; }
+    .kpi-lbl { font-size: 0.65rem; color: var(--muted); text-transform: uppercase; }
+
+    .feedback-box {
+      background: var(--bubble-out);
+      border: 1px solid rgba(37, 211, 102, 0.45);
+      border-radius: 14px;
+      border-top-left-radius: 4px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .feedback-box h3 {
+      font-size: 0.92rem;
+      color: #6ee7b7;
+      margin-bottom: 8px;
+    }
+    .feedback-item {
+      font-size: 0.82rem;
+      line-height: 1.45;
+      color: var(--text);
+      margin-bottom: 6px;
+      padding-left: 10px;
+      border-left: 2px solid var(--wa-green);
+    }
+    .feedback-item.warn { border-left-color: var(--crimson); }
+
+    .ind-card {
+      background: var(--bubble-in);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      border-top-left-radius: 3px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+    }
+    .ind-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+    .ind-name { font-size: 0.96rem; font-weight: 800; color: #fff; }
+    .ind-meta { font-size: 0.74rem; color: var(--muted); margin-bottom: 5px; }
+    .ind-line { font-size: 0.79rem; line-height: 1.4; margin-top: 3px; }
+
+    .tool-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .tool-card h3 { font-size: 0.96rem; color: #fff; margin-bottom: 5px; }
+    .tool-card p { font-size: 0.8rem; color: var(--muted); line-height: 1.42; margin-bottom: 10px; }
+    .tool-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: none;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .tool-btn.green { background: var(--primary); color: #052e16; }
+    .tool-btn.dark { background: var(--bg); color: #fff; border: 1px solid var(--border); }
+    .tool-btn.red { background: rgba(230, 57, 70, 0.2); color: #fca5a5; border: 1px solid var(--crimson); }
+
+    .empty-state {
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      padding: 24px 14px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    #toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 90%;
+      max-width: 420px;
+      text-align: center;
+      background: #065f46;
+      color: #ecfdf5;
+      border: 1px solid #10b981;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      display: none;
+      z-index: 999;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+    }
+  </style>
+</head>
+<body>
+  <div id="toast"></div>
+
+  <!-- Native App Top Bar -->
+  <div class="app-topbar">
+    <div class="topbar-inner">
+      <div class="brand-left">
+        <img src="icon-192.png" alt="Goosebumps Ultimate" class="brand-icon" />
+        <div class="brand-titles">
+          <h1>Ultimate Tracker</h1>
+          <span class="byline">by Goosebumps Ultimate</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span class="pill-status" id="rosterCount">Rem: 17</span>
+        <button type="button" class="icon-action-btn" onclick="exportToExcel()">↓ .xlsx</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Native Install Prompt -->
+  <div class="install-banner" id="installBanner">
+    <div class="install-text">
+      <strong>Install Ultimate Tracker App</strong><br/>
+      Add Goosebumps Ultimate to your phone's App Drawer &amp; Home Screen.
+    </div>
+    <button type="button" class="install-btn" id="installBtn">Install</button>
+  </div>
+
+  <!-- VIEW 1: LOG MATCH -->
+  <div id="viewLog" class="view-section active">
+    <div class="match-box">
+      <div class="grid-2">
+        <div>
+          <label>Tournament Day</label>
+          <select id="daySelect" onchange="saveDraft()">
+            <option value="Day 1">Day 1</option>
+            <option value="Day 2">Day 2</option>
+            <option value="Day 3">Day 3</option>
+          </select>
+        </div>
+        <div>
+          <label>Match Number</label>
+          <select id="matchSelect" onchange="saveDraft()">
+            <option value="Match 1">Match 1</option>
+            <option value="Match 2">Match 2</option>
+            <option value="Match 3">Match 3</option>
+            <option value="Match 4">Match 4</option>
+            <option value="Match 5">Match 5</option>
+            <option value="Match 6">Match 6</option>
+            <option value="Match 7">Match 7</option>
+            <option value="Match 8">Match 8</option>
+            <option value="Match 9">Match 9</option>
+            <option value="Match 10">Match 10</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-2-wide">
+        <div>
+          <label>Opponent Team</label>
+          <input type="text" id="opponentInput" placeholder="e.g. Airbenders" oninput="saveDraft()" />
+        </div>
+        <div>
+          <label>Result</label>
+          <select id="resultSelect" onchange="saveDraft()">
+            <option value="Win">Win</option>
+            <option value="Loss">Loss</option>
+            <option value="Draw">Draw / Universe</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="roster-selector-box">
+      <div class="filter-pills" id="rosterFilterBar"></div>
+      <div class="name-grid" id="nameGrid"></div>
+      <div class="add-sub-row">
+        <input type="text" id="newPlayerInput" placeholder="Add sub / extra player name..." />
+        <button type="button" onclick="addExtraPlayer()">+ Add</button>
+      </div>
+    </div>
+
+    <div id="activePlayerContainer"></div>
+
+    <button type="button" class="primary-submit-btn" onclick="submitMatch()">✓ Submit Match &amp; Open Review</button>
+  </div>
+
+  <!-- VIEW 2: MATCH REVIEWS (WhatsApp-style Match Threads + Share to WhatsApp) -->
+  <div id="viewMatchRev" class="view-section">
+    <div id="matchThreadsList"></div>
+    <div id="matchReviewContent"></div>
+  </div>
+
+  <!-- VIEW 3: DAY FEEDBACK -->
+  <div id="viewDayRev" class="view-section">
+    <div class="review-selector-strip" id="daySelectorStrip"></div>
+    <div id="dayFeedbackContent"></div>
+  </div>
+
+  <!-- VIEW 4: EXPORT & DATA -->
+  <div id="viewData" class="view-section">
+    <div class="tool-card">
+      <h3>1. Export Full Tournament Excel (.xlsx)</h3>
+      <p>Downloads <strong>Goosebumps_Ultimate_Tournament_Report.xlsx</strong> with 3 sheets (<em>Player_Report_Card</em>, <em>Match_Logs</em>, <em>Roster</em>) and live formulas straight to your phone.</p>
+      <button type="button" class="tool-btn green" onclick="exportToExcel()">Download Excel Report (.xlsx)</button>
+    </div>
+
+    <div class="tool-card">
+      <h3>2. Share App Link on WhatsApp</h3>
+      <p>Send the app install link to your Goosebumps Ultimate captains or sideline trackers.</p>
+      <button type="button" class="tool-btn dark" onclick="shareAppLinkOnWhatsApp()">Share App Link on WhatsApp</button>
+    </div>
+
+    <div class="tool-card">
+      <h3>3. Reset Current Unsaved Match</h3>
+      <p>Clears the currently open match form back to 0 without deleting your already-submitted Match Reviews.</p>
+      <button type="button" class="tool-btn red" onclick="clearDraft()">Reset Current Match Form</button>
+    </div>
+  </div>
+
+  <!-- Native Bottom Tab Bar (Like WhatsApp) -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button type="button" class="bnav-item active" id="navLog" onclick="switchView('log')">
+        <span class="bnav-icon">✎</span>
+        <span>Log Match</span>
+      </button>
+      <button type="button" class="bnav-item" id="navMatchRev" onclick="switchView('matchRev')">
+        <span class="bnav-icon">💬</span>
+        <span>Matches</span>
+        <span class="bnav-badge" id="matchCountBadge" style="display:none;">0</span>
+      </button>
+      <button type="button" class="bnav-item" id="navDayRev" onclick="switchView('dayRev')">
+        <span class="bnav-icon">📊</span>
+        <span>Day Review</span>
+      </button>
+      <button type="button" class="bnav-item" id="navData" onclick="switchView('data')">
+        <span class="bnav-icon">📥</span>
+        <span>Excel &amp; Share</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const DRAFT_KEY = 'goosebumps_wa_draft_v1';
+    const HISTORY_KEY = 'goosebumps_wa_matches_v1';
+
+    const DEFAULT_SQUAD = [
+      'Pavan', 'Eshwar', 'Pranay', 'Akash', 'Akshith', 'Anil',
+      'Badri', 'Krishna', 'Omi', 'Prashanth', 'Rakesh', 'Sandeep',
+      'Teja', 'Yogi', 'Kittu', 'Roshan', 'Vignesh'
+    ];
+
+    const ROLES = ['Handler', 'Cutter', 'Deep'];
+    let strengthOptions = ['Clean Breaks', 'Patient Resets', 'Sharp Under-Cuts', 'Timed Deep Cuts', 'Lockdown Mark'];
+    let lackOptions = ['Clogged Cutting Lane', 'Late Reset Cut', 'Forced Hucks', 'High-Stall Panic', 'Lost Force on Mark', 'Stamina Drop'];
+
+    const OFFENSE_STATS = [
+      { key: 'pointsPlayed', label: 'Points Played', neg: false },
+      { key: 'easyGoals', label: 'Easy Goals', neg: false },
+      { key: 'difficultGoals', label: 'Difficult Goals', neg: false },
+      { key: 'assists', label: 'Assists (A)', neg: false },
+      { key: 'hockeyAssists', label: 'Hockey Assists', neg: false },
+      { key: 'ds', label: 'Defensive Ds', neg: false }
+    ];
+
+    const TURNOVER_STATS = [
+      { key: 'drops', label: 'Drops', neg: true },
+      { key: 'longThrowTO', label: 'Long Throw TO', neg: true },
+      { key: 'shortThrowTO', label: 'Short Throw TO', neg: true },
+      { key: 'executionError', label: 'Execution Err', neg: true },
+      { key: 'decisionError', label: 'Decision Err', neg: true }
+    ];
+
+    let squadState = DEFAULT_SQUAD.map(name => createPlayerState(name));
+    let activeIndex = 0;
+    let rosterFilter = 'all';
+    let historyLogs = [];
+    let selectedMatchKey = '';
+    let selectedDayKey = 'Day 1';
+    let deferredInstallPrompt = null;
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById('installBanner').classList.add('show');
+    });
+
+    document.getElementById('installBtn').addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById('installBanner').classList.remove('show');
+    });
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function createPlayerState(name) {
+      return {
+        name,
+        played: true,
+        pointsPlayed: 0,
+        roles: ['Cutter'],
+        easyGoals: 0,
+        difficultGoals: 0,
+        assists: 0,
+        hockeyAssists: 0,
+        ds: 0,
+        drops: 0,
+        longThrowTO: 0,
+        shortThrowTO: 0,
+        executionError: 0,
+        decisionError: 0,
+        strengthCounts: {},
+        lackCounts: {},
+        note: ''
+      };
+    }
+
+    function computeNetImpact(p) {
+      const pos = (p.easyGoals || 0) + (p.difficultGoals || 0) + (p.assists || 0) + (p.ds || 0);
+      const neg = (p.drops || 0) + (p.executionError || 0) + (p.decisionError || 0);
+      return pos - neg;
+    }
+
+    function formatNet(val) {
+      return val > 0 ? `+${val}` : `${val}`;
+    }
+
+    function playerHasData(p) {
+      const hasStr = Object.values(p.strengthCounts || {}).some(v => v > 0);
+      const hasLack = Object.values(p.lackCounts || {}).some(v => v > 0);
+      return (
+        p.pointsPlayed > 0 || p.easyGoals > 0 || p.difficultGoals > 0 ||
+        p.assists > 0 || p.hockeyAssists > 0 || p.ds > 0 ||
+        p.drops > 0 || p.longThrowTO > 0 || p.shortThrowTO > 0 ||
+        p.executionError > 0 || p.decisionError > 0 ||
+        hasStr || hasLack || (p.note && p.note.trim() !== '')
+      );
+    }
+
+    function formatErrorSummary(p) {
+      const parts = [];
+      if (p.drops > 0) parts.push(`Drops (${p.drops})`);
+      if (p.longThrowTO > 0) parts.push(`Long Throw TO (${p.longThrowTO})`);
+      if (p.shortThrowTO > 0) parts.push(`Short Throw TO (${p.shortThrowTO})`);
+      if (p.executionError > 0) parts.push(`Execution Err (${p.executionError})`);
+      if (p.decisionError > 0) parts.push(`Decision Err (${p.decisionError})`);
+      Object.entries(p.lackCounts || {}).forEach(([tag, cnt]) => {
+        if (cnt > 0) parts.push(`${tag} (${cnt})`);
+      });
+      return parts.length ? parts.join(', ') : 'None logged';
+    }
+
+    function formatStrengthSummary(p) {
+      const parts = Object.entries(p.strengthCounts || {})
+        .filter(([, cnt]) => cnt > 0)
+        .map(([tag, cnt]) => `${tag} (${cnt})`);
+      return parts.length ? parts.join(', ') : 'None logged';
+    }
+
+    function updateMatchBadge() {
+      const badge = document.getElementById('matchCountBadge');
+      const keys = new Set((historyLogs || []).map(r => `${r.day}::${r.matchNo}`));
+      if (keys.size > 0) {
+        badge.style.display = 'flex';
+        badge.textContent = keys.size;
+      } else {
+        badge.style.display = 'none';
+      }
+    }
+
+    function switchView(viewName) {
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.bnav-item').forEach(el => el.classList.remove('active'));
+
+      if (viewName === 'log') {
+        document.getElementById('viewLog').classList.add('active');
+        document.getElementById('navLog').classList.add('active');
+        renderLogView();
+      } else if (viewName === 'matchRev') {
+        document.getElementById('viewMatchRev').classList.add('active');
+        document.getElementById('navMatchRev').classList.add('active');
+        renderMatchReviews();
+      } else if (viewName === 'dayRev') {
+        document.getElementById('viewDayRev').classList.add('active');
+        document.getElementById('navDayRev').classList.add('active');
+        renderDayFeedback();
+      } else if (viewName === 'data') {
+        document.getElementById('viewData').classList.add('active');
+        document.getElementById('navData').classList.add('active');
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function saveDraft() {
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({
+          day: document.getElementById('daySelect').value,
+          matchNo: document.getElementById('matchSelect').value,
+          opponent: document.getElementById('opponentInput').value,
+          result: document.getElementById('resultSelect').value,
+          squad: squadState,
+          activeIndex,
+          strengthOptions,
+          lackOptions
+        }));
+      } catch (e) {}
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem(HISTORY_KEY, JSON.stringify(historyLogs));
+      } catch (e) {}
+      updateMatchBadge();
+    }
+
+    function clearDraft() {
+      if (!confirm('Reset current unsaved match numbers back to 0?')) return;
+      localStorage.removeItem(DRAFT_KEY);
+      document.getElementById('opponentInput').value = '';
+      squadState = squadState.map(p => createPlayerState(p.name));
+      activeIndex = 0;
+      rosterFilter = 'all';
+      renderLogView();
+      showToast('Current match form reset to 0.');
+    }
+
+    function showToast(msg, isError = false) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.background = isError ? '#7f1d1d' : '#065f46';
+      t.style.borderColor = isError ? '#e63946' : '#10b981';
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 3200);
+    }
+
+    function openWhatsAppText(messageText) {
+      const encoded = encodeURIComponent(messageText);
+      window.open(`https://api.whatsapp.com/send?text=${encoded}`, '_blank');
+    }
+
+    function shareAppLinkOnWhatsApp() {
+      const appUrl = window.location.href.split('#')[0];
+      const msg = `*Ultimate Tracker — Goosebumps Ultimate*
+Open & install our tournament performance tracker app:
+${appUrl}`;
+      openWhatsAppText(msg);
+    }
+
+    function setRosterFilter(f) {
+      rosterFilter = f;
+      renderLogView();
+    }
+
+    function selectPlayer(idx) {
+      activeIndex = idx;
+      saveDraft();
+      renderLogView();
+    }
+
+    function stepPlayer(delta) {
+      activeIndex = (activeIndex + delta + squadState.length) % squadState.length;
+      saveDraft();
+      renderLogView();
+    }
+
+    function renderStatBlock(p, idx, statList) {
+      return statList.map(st => `
+        <div class="stat-item">
+          <span class="stat-label ${st.neg ? 'neg' : ''}">${st.label}</span>
+          <div class="stepper">
+            <button type="button" onclick="updateStat(${idx}, '${st.key}', -1)">−</button>
+            <span>${p[st.key]}</span>
+            <button type="button" onclick="updateStat(${idx}, '${st.key}', 1)">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderLogView() {
+      const playingPlayers = squadState.filter(p => p.played);
+      const filledPlayers = playingPlayers.filter(p => playerHasData(p));
+      const remainingPlayers = playingPlayers.filter(p => !playerHasData(p));
+
+      document.getElementById('rosterCount').textContent = `Rem: ${remainingPlayers.length}/${playingPlayers.length}`;
+
+      document.getElementById('rosterFilterBar').innerHTML = `
+        <button type="button" class="f-pill ${rosterFilter === 'all' ? 'active' : ''}" onclick="setRosterFilter('all')">
+          All (${squadState.length})
+        </button>
+        <button type="button" class="f-pill ${rosterFilter === 'remaining' ? 'rem-active' : ''}" onclick="setRosterFilter('remaining')">
+          Remaining (${remainingPlayers.length})
+        </button>
+        <button type="button" class="f-pill ${rosterFilter === 'filled' ? 'active' : ''}" onclick="setRosterFilter('filled')">
+          Filled (${filledPlayers.length})
+        </button>
+      `;
+
+      const nameGrid = document.getElementById('nameGrid');
+      const filteredChips = squadState.map((p, idx) => ({ p, idx })).filter(({ p }) => {
+        if (rosterFilter === 'remaining') return p.played && !playerHasData(p);
+        if (rosterFilter === 'filled') return p.played && playerHasData(p);
+        return true;
+      });
+
+      if (filteredChips.length === 0) {
+        nameGrid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:10px;color:#6ee7b7;font-size:0.82rem;font-weight:700;">All playing members filled! Ready to submit below.</div>`;
+      } else {
+        nameGrid.innerHTML = filteredChips.map(({ p, idx }) => {
+          const classes = ['name-chip'];
+          if (idx === activeIndex) classes.push('selected');
+          if (!p.played) classes.push('dnp-chip');
+          else if (playerHasData(p)) classes.push('has-data');
+          else classes.push('remaining-chip');
+          return `<div class="${classes.join(' ')}" onclick="selectPlayer(${idx})">${escapeHtml(p.name)}</div>`;
+        }).join('');
+      }
+
+      const p = squadState[activeIndex];
+      const container = document.getElementById('activePlayerContainer');
+      if (!p) return;
+
+      const net = computeNetImpact(p);
+      const netClass = net > 0 ? 'pos' : (net < 0 ? 'neg' : '');
+
+      container.innerHTML = `
+        <div class="player-card ${p.played ? '' : 'dnp'}">
+          <div class="player-header">
+            <div class="player-title-wrap">
+              <button type="button" class="nav-btn" onclick="stepPlayer(-1)">◀</button>
+              <span class="player-name">${activeIndex + 1}. ${escapeHtml(p.name)}</span>
+              <span class="net-badge ${netClass}">Net: ${formatNet(net)}</span>
+              <button type="button" class="nav-btn" onclick="stepPlayer(1)">▶</button>
+            </div>
+            <button type="button" class="dnp-toggle" onclick="togglePlayed(${activeIndex})">
+              ${p.played ? '✓ Played' : 'Rested / DNP'}
+            </button>
+          </div>
+
+          ${!p.played ? `
+            <div class="dnp-banner">
+              <strong>${escapeHtml(p.name)}</strong> is marked as Rested / DNP and will be skipped.<br/>
+              Tap <em>"Rested / DNP"</em> above if they played this match.
+            </div>
+          ` : `
+            <div class="wa-bubble">
+              <div><strong>${escapeHtml(p.name)}'s Live Match Card:</strong> Net <strong>${formatNet(net)}</strong> · ${p.pointsPlayed} Pts</div>
+              <div><span class="strip-good">Worked Well:</span> ${escapeHtml(formatStrengthSummary(p))}</div>
+              <div><span class="strip-bad">Errors / Lacked:</span> ${escapeHtml(formatErrorSummary(p))}</div>
+            </div>
+
+            <div class="section-title">Role Played</div>
+            <div class="pill-group">
+              ${ROLES.map((r, rIdx) => `
+                <div class="pill ${p.roles.includes(r) ? 'active-role' : ''}" onclick="toggleRole(${activeIndex}, ${rIdx})">${r}</div>
+              `).join('')}
+            </div>
+
+            <div class="section-title">Points, Scoring &amp; Defense</div>
+            <div class="stats-grid">${renderStatBlock(p, activeIndex, OFFENSE_STATS)}</div>
+
+            <div class="section-title good-title">What Worked Well (Tap + to Count)</div>
+            <div class="pill-group">
+              ${strengthOptions.map((tag, sIdx) => {
+                const cnt = (p.strengthCounts && p.strengthCounts[tag]) || 0;
+                return `
+                  <div class="tag-counter-pill ${cnt > 0 ? 'active-good' : ''}">
+                    <span class="tag-label-tap" onclick="updateTagByIndex(${activeIndex}, 'strength', ${sIdx}, 1)">${escapeHtml(tag)}</span>
+                    ${cnt > 0 ? `<button type="button" class="tag-mini-btn" onclick="updateTagByIndex(${activeIndex}, 'strength', ${sIdx}, -1)">−</button>` : ''}
+                    <span class="tag-count-num">${cnt}</span>
+                    <button type="button" class="tag-mini-btn" onclick="updateTagByIndex(${activeIndex}, 'strength', ${sIdx}, 1)">+</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <div class="custom-tag-row">
+              <input type="text" id="customStrInput" placeholder="Add custom 'Worked Well' tag..." />
+              <button type="button" onclick="addCustomTag('strength')">+ Add</button>
+            </div>
+
+            <div class="section-title to-title">Turnovers &amp; Error Type (What Lacked)</div>
+            <div class="stats-grid">${renderStatBlock(p, activeIndex, TURNOVER_STATS)}</div>
+
+            <div class="section-title to-title" style="margin-top:10px;">Tactical Focus / Error Tags (${escapeHtml(p.name)})</div>
+            <div class="pill-group">
+              ${lackOptions.map((tag, lIdx) => {
+                const cnt = (p.lackCounts && p.lackCounts[tag]) || 0;
+                return `
+                  <div class="tag-counter-pill ${cnt > 0 ? 'active-lack' : ''}">
+                    <span class="tag-label-tap" onclick="updateTagByIndex(${activeIndex}, 'lack', ${lIdx}, 1)">${escapeHtml(tag)}</span>
+                    ${cnt > 0 ? `<button type="button" class="tag-mini-btn" onclick="updateTagByIndex(${activeIndex}, 'lack', ${lIdx}, -1)">−</button>` : ''}
+                    <span class="tag-count-num">${cnt}</span>
+                    <button type="button" class="tag-mini-btn" onclick="updateTagByIndex(${activeIndex}, 'lack', ${lIdx}, 1)">+</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <div class="custom-tag-row">
+              <input type="text" id="customLackInput" placeholder="Add custom error / tactical tag..." />
+              <button type="button" onclick="addCustomTag('lack')">+ Add</button>
+            </div>
+
+            <input type="text" class="note-input" placeholder="1-line note for ${escapeHtml(p.name)}..."
+              value="${escapeHtml(p.note || '')}" oninput="updateNote(${activeIndex}, this.value)" />
+          `}
+        </div>
+      `;
+    }
+
+    function togglePlayed(idx) {
+      squadState[idx].played = !squadState[idx].played;
+      saveDraft();
+      renderLogView();
+    }
+
+    function toggleRole(idx, rIdx) {
+      const val = ROLES[rIdx];
+      const arr = squadState[idx].roles;
+      const pos = arr.indexOf(val);
+      if (pos >= 0) {
+        if (arr.length === 1) return;
+        arr.splice(pos, 1);
+      } else {
+        arr.push(val);
+      }
+      saveDraft();
+      renderLogView();
+    }
+
+    function updateStat(idx, key, delta) {
+      squadState[idx][key] = Math.max(0, (squadState[idx][key] || 0) + delta);
+      saveDraft();
+      renderLogView();
+    }
+
+    function updateTagByIndex(idx, category, tagIdx, delta) {
+      const tag = category === 'strength' ? strengthOptions[tagIdx] : lackOptions[tagIdx];
+      const mapKey = category === 'strength' ? 'strengthCounts' : 'lackCounts';
+      if (!tag) return;
+      if (!squadState[idx][mapKey]) squadState[idx][mapKey] = {};
+      const nextVal = Math.max(0, (squadState[idx][mapKey][tag] || 0) + delta);
+      if (nextVal === 0) {
+        delete squadState[idx][mapKey][tag];
+      } else {
+        squadState[idx][mapKey][tag] = nextVal;
+      }
+      saveDraft();
+      renderLogView();
+    }
+
+    function addCustomTag(type) {
+      if (type === 'strength') {
+        const inp = document.getElementById('customStrInput');
+        const val = inp.value.trim();
+        if (!val) return;
+        if (!strengthOptions.includes(val)) strengthOptions.push(val);
+        updateTagByIndex(activeIndex, 'strength', strengthOptions.indexOf(val), 1);
+      } else {
+        const inp = document.getElementById('customLackInput');
+        const val = inp.value.trim();
+        if (!val) return;
+        if (!lackOptions.includes(val)) lackOptions.push(val);
+        updateTagByIndex(activeIndex, 'lack', lackOptions.indexOf(val), 1);
+      }
+    }
+
+    function updateNote(idx, val) {
+      squadState[idx].note = val;
+      saveDraft();
+    }
+
+    function addExtraPlayer() {
+      const inp = document.getElementById('newPlayerInput');
+      const name = inp.value.trim();
+      if (!name) return;
+      squadState.push(createPlayerState(name));
+      activeIndex = squadState.length - 1;
+      inp.value = '';
+      saveDraft();
+      renderLogView();
+    }
+
+    function submitMatch() {
+      const playing = squadState.filter(p => p.played);
+      if (playing.length === 0) {
+        showToast('Mark at least one player as Played before submitting.', true);
+        return;
+      }
+
+      const day = document.getElementById('daySelect').value;
+      const matchNo = document.getElementById('matchSelect').value;
+      const opponent = document.getElementById('opponentInput').value.trim() || 'Opponent';
+      const result = document.getElementById('resultSelect').value;
+      const now = new Date();
+      const timestamp = now.getFullYear() + '-' +
+        String(now.getMonth() + 1).padStart(2, '0') + '-' +
+        String(now.getDate()).padStart(2, '0') + ' ' +
+        String(now.getHours()).padStart(2, '0') + ':' +
+        String(now.getMinutes()).padStart(2, '0');
+
+      historyLogs = historyLogs.filter(r => !(r.day === day && r.matchNo === matchNo));
+
+      playing.forEach(p => {
+        const easyG = Number(p.easyGoals) || 0;
+        const diffG = Number(p.difficultGoals) || 0;
+        const totalG = easyG + diffG;
+        const assists = Number(p.assists) || 0;
+        const hockeyA = Number(p.hockeyAssists) || 0;
+        const ds = Number(p.ds) || 0;
+        const drops = Number(p.drops) || 0;
+        const longTO = Number(p.longThrowTO) || 0;
+        const shortTO = Number(p.shortThrowTO) || 0;
+        const execErr = Number(p.executionError) || 0;
+        const decErr = Number(p.decisionError) || 0;
+        const totalTO = drops + execErr + decErr;
+
+        const strengthStr = Object.entries(p.strengthCounts || {})
+          .filter(([, cnt]) => cnt > 0)
+          .map(([tag, cnt]) => (cnt > 1 ? `${tag} (${cnt})` : tag))
+          .join(', ');
+
+        const lackStr = Object.entries(p.lackCounts || {})
+          .filter(([, cnt]) => cnt > 0)
+          .map(([tag, cnt]) => (cnt > 1 ? `${tag} (${cnt})` : tag))
+          .join(', ');
+
+        historyLogs.push({
+          timestamp,
+          day,
+          matchNo,
+          opponent,
+          result,
+          playerName: p.name,
+          pointsPlayed: Number(p.pointsPlayed) || 0,
+          role: (p.roles && p.roles.length ? p.roles.join(', ') : 'Cutter'),
+          easyGoals: easyG,
+          difficultGoals: diffG,
+          totalGoals: totalG,
+          assists,
+          hockeyAssists: hockeyA,
+          ds,
+          drops,
+          longThrowTO: longTO,
+          shortThrowTO: shortTO,
+          executionError: execErr,
+          decisionError: decErr,
+          totalTO,
+          netImpact: (totalG + assists + ds) - totalTO,
+          strengthTags: strengthStr,
+          lackTags: lackStr,
+          quickNote: p.note || ''
+        });
+      });
+
+      saveHistory();
+      localStorage.removeItem(DRAFT_KEY);
+
+      selectedMatchKey = `${day}::${matchNo}`;
+      selectedDayKey = day;
+
+      const currentNum = parseInt(String(matchNo).replace(/\D/g, ''), 10) || 1;
+      const nextMatchNo = 'Match ' + (currentNum + 1);
+      document.getElementById('opponentInput').value = '';
+      const matchSel = document.getElementById('matchSelect');
+      if ([...matchSel.options].some(o => o.value === nextMatchNo)) {
+        matchSel.value = nextMatchNo;
+      }
+
+      squadState = squadState.map(p => createPlayerState(p.name));
+      activeIndex = 0;
+      rosterFilter = 'all';
+
+      showToast(`Saved ${matchNo}! Opening Review...`);
+      switchView('matchRev');
+    }
+
+    // VIEW 2: WHATSAPP-STYLE MATCH THREADS & REVIEW
+    function renderMatchReviews() {
+      const listEl = document.getElementById('matchThreadsList');
+      const content = document.getElementById('matchReviewContent');
+
+      if (!historyLogs || historyLogs.length === 0) {
+        listEl.innerHTML = '';
+        content.innerHTML = `<div class="empty-state">No matches logged yet. Fill a match in <strong>Log Match</strong> to open its WhatsApp-style Match Review here.</div>`;
+        return;
+      }
+
+      const matchMap = new Map();
+      historyLogs.forEach(row => {
+        const key = `${row.day}::${row.matchNo}`;
+        if (!matchMap.has(key)) {
+          matchMap.set(key, {
+            key,
+            day: row.day,
+            matchNo: row.matchNo,
+            opponent: row.opponent,
+            result: row.result,
+            timestamp: row.timestamp,
+            players: []
+          });
+        }
+        matchMap.get(key).players.push(row);
+      });
+
+      const matches = Array.from(matchMap.values());
+      if (!selectedMatchKey || !matchMap.has(selectedMatchKey)) {
+        selectedMatchKey = matches[matches.length - 1].key;
+      }
+      window._renderedMatches = matches;
+
+      // WhatsApp-style Match Thread Selector List
+      listEl.innerHTML = matches.map((m, mIdx) => {
+        const mNet = m.players.reduce((s, p) => s + p.netImpact, 0);
+        const mNum = m.matchNo.replace(/\D/g, '') || 'M';
+        return `
+          <div class="wa-chat-row ${m.key === selectedMatchKey ? 'active' : ''}" onclick="selectMatchByIndex(${mIdx})">
+            <div class="wa-avatar">M${mNum}</div>
+            <div class="wa-chat-body">
+              <div class="wa-chat-top">
+                <span class="wa-chat-title">${escapeHtml(m.matchNo)} Review vs. ${escapeHtml(m.opponent)}</span>
+                <span class="wa-chat-time">${escapeHtml(m.day)} · ${escapeHtml(m.result)}</span>
+              </div>
+              <div class="wa-chat-sub">${m.players.length} players logged · Team Net Impact: ${formatNet(mNet)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const m = matchMap.get(selectedMatchKey);
+      let totGoals = 0, totAssists = 0, totDs = 0, totTO = 0, totNet = 0;
+      m.players.forEach(p => {
+        totGoals += p.totalGoals;
+        totAssists += p.assists;
+        totDs += p.ds;
+        totTO += p.totalTO;
+        totNet += p.netImpact;
+      });
+
+      const sortedPlayers = [...m.players].sort((a, b) => b.netImpact - a.netImpact);
+      window._currentMatchShareObj = { m, totGoals, totAssists, totDs, totTO, totNet, sortedPlayers };
+
+      content.innerHTML = `
+        <button type="button" class="wa-share-btn" onclick="shareMatchToWhatsApp()">
+          📲 Share ${escapeHtml(m.matchNo)} Review to WhatsApp Group
+        </button>
+
+        <div class="summary-banner">
+          <h2>${escapeHtml(m.matchNo)} Review — vs. ${escapeHtml(m.opponent)} (${escapeHtml(m.result)})</h2>
+          <div class="summary-sub">${escapeHtml(m.day)} · ${m.players.length} Players Active · Team Net Impact: <strong>${formatNet(totNet)}</strong></div>
+          <div class="kpi-row">
+            <div class="kpi-box"><div class="kpi-val">${totGoals}</div><div class="kpi-lbl">Goals</div></div>
+            <div class="kpi-box"><div class="kpi-val">${totAssists}</div><div class="kpi-lbl">Assists</div></div>
+            <div class="kpi-box"><div class="kpi-val">${totDs}</div><div class="kpi-lbl">Def Ds</div></div>
+            <div class="kpi-box"><div class="kpi-val">${totTO}</div><div class="kpi-lbl">Turnovers</div></div>
+          </div>
+        </div>
+
+        ${sortedPlayers.map(p => {
+          const nClass = p.netImpact > 0 ? 'pos' : (p.netImpact < 0 ? 'neg' : '');
+          const errDetails = [];
+          if (p.drops > 0) errDetails.push(`Drops (${p.drops})`);
+          if (p.longThrowTO > 0) errDetails.push(`Long Throw TO (${p.longThrowTO})`);
+          if (p.shortThrowTO > 0) errDetails.push(`Short Throw TO (${p.shortThrowTO})`);
+          if (p.executionError > 0) errDetails.push(`Execution Err (${p.executionError})`);
+          if (p.decisionError > 0) errDetails.push(`Decision Err (${p.decisionError})`);
+          if (p.lackTags) errDetails.push(p.lackTags);
+
+          return `
+            <div class="ind-card">
+              <div class="ind-top">
+                <span class="ind-name">${escapeHtml(p.playerName)}</span>
+                <span class="net-badge ${nClass}">Net Impact: ${formatNet(p.netImpact)}</span>
+              </div>
+              <div class="ind-meta">
+                Role: <strong>${escapeHtml(p.role)}</strong> · Points: <strong>${p.pointsPlayed}</strong> ·
+                Goals: <strong>${p.totalGoals}</strong> (${p.easyGoals} Easy, ${p.difficultGoals} Diff) ·
+                Ast: <strong>${p.assists}</strong> · Hockey: <strong>${p.hockeyAssists}</strong> · Ds: <strong>${p.ds}</strong>
+              </div>
+              <div class="ind-line">
+                <span class="strip-good"><strong>What Went Well:</strong></span> ${escapeHtml(p.strengthTags || 'None recorded')}
+              </div>
+              <div class="ind-line">
+                <span class="strip-bad"><strong>Errors / What Lacked:</strong></span> ${escapeHtml(errDetails.length ? errDetails.join(', ') : 'Clean game — 0 errors')}
+              </div>
+              ${p.quickNote ? `<div class="ind-line" style="color:#cbd5e1;"><em>Note: "${escapeHtml(p.quickNote)}"</em></div>` : ''}
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    function shareMatchToWhatsApp() {
+      const obj = window._currentMatchShareObj;
+      if (!obj) return;
+      const { m, totGoals, totAssists, totDs, totTO, totNet, sortedPlayers } = obj;
+      const lines = [
+        `*GOOSEBUMPS ULTIMATE — ${m.matchNo.toUpperCase()} REVIEW (${m.day})*`,
+        `vs. *${m.opponent}* | Result: *${m.result}*`,
+        `Team Stats: ${totGoals}G · ${totAssists}A · ${totDs}D · ${totTO}TO (Net: *${formatNet(totNet)}*)`,
+        ``,
+        `*Player Breakdown:*`
+      ];
+      sortedPlayers.forEach(p => {
+        const errs = [];
+        if (p.drops > 0) errs.push(`Drops:${p.drops}`);
+        if (p.executionError > 0) errs.push(`ExecErr:${p.executionError}`);
+        if (p.decisionError > 0) errs.push(`DecErr:${p.decisionError}`);
+        if (p.lackTags) errs.push(p.lackTags);
+        lines.push(`• *${p.playerName}* [${p.role}] Net *${formatNet(p.netImpact)}* (${p.totalGoals}G, ${p.assists}A, ${p.ds}D)`);
+        if (p.strengthTags) lines.push(`   ✅ Well: ${p.strengthTags}`);
+        if (errs.length) lines.push(`   ⚠️ Lacked: ${errs.join(', ')}`);
+      });
+      openWhatsAppText(lines.join('
+'));
+    }
+
+    function selectMatchByIndex(mIdx) {
+      if (window._renderedMatches && window._renderedMatches[mIdx]) {
+        selectedMatchKey = window._renderedMatches[mIdx].key;
+        renderMatchReviews();
+      }
+    }
+
+    // VIEW 3: DAY FEEDBACK + SHARE TO WHATSAPP
+    function renderDayFeedback() {
+      const strip = document.getElementById('daySelectorStrip');
+      const content = document.getElementById('dayFeedbackContent');
+      const days = ['Day 1', 'Day 2', 'Day 3'];
+
+      strip.innerHTML = days.map(d => `
+        <button type="button" class="rev-btn ${d === selectedDayKey ? 'active' : ''}"
+          onclick="selectDayFeedback('${d}')">
+          ${d} Feedback
+        </button>
+      `).join('');
+
+      const dayLogs = (historyLogs || []).filter(r => r.day === selectedDayKey);
+      if (dayLogs.length === 0) {
+        content.innerHTML = `<div class="empty-state">No matches logged for <strong>${selectedDayKey}</strong> yet.</div>`;
+        return;
+      }
+
+      const matchSet = new Map();
+      dayLogs.forEach(r => {
+        if (!matchSet.has(r.matchNo)) matchSet.set(r.matchNo, r.result);
+      });
+      let wins = 0, losses = 0;
+      matchSet.forEach(res => {
+        if (res === 'Win') wins++;
+        else if (res === 'Loss') losses++;
+      });
+
+      const playerAgg = new Map();
+      const teamStrengthTally = {};
+      const teamLackTally = {};
+      const lackByPlayer = {};
+
+      function parseCountedTags(str, targetTally, playerOwner, ownerMap) {
+        if (!str) return;
+        str.split(',').map(s => s.trim()).filter(Boolean).forEach(token => {
+          const m = token.match(/^(.*?)\s*\((\d+)\)$/);
+          const label = m ? m[1].trim() : token;
+          const count = m ? parseInt(m[2], 10) : 1;
+          targetTally[label] = (targetTally[label] || 0) + count;
+          if (ownerMap && playerOwner) {
+            if (!ownerMap[label]) ownerMap[label] = {};
+            ownerMap[label][playerOwner] = (ownerMap[label][playerOwner] || 0) + count;
+          }
+        });
+      }
+
+      let dayGoals = 0, dayAssists = 0, dayDs = 0, dayTO = 0, dayNet = 0;
+
+      dayLogs.forEach(r => {
+        dayGoals += r.totalGoals;
+        dayAssists += r.assists;
+        dayDs += r.ds;
+        dayTO += r.totalTO;
+        dayNet += r.netImpact;
+
+        if (!playerAgg.has(r.playerName)) {
+          playerAgg.set(r.playerName, {
+            name: r.playerName,
+            matches: 0,
+            points: 0,
+            roles: new Set(),
+            goals: 0,
+            assists: 0,
+            hockey: 0,
+            ds: 0,
+            to: 0,
+            net: 0,
+            strengths: {},
+            lacks: {}
+          });
+        }
+        const p = playerAgg.get(r.playerName);
+        p.matches += 1;
+        p.points += r.pointsPlayed;
+        r.role.split(',').map(s => s.trim()).filter(Boolean).forEach(rl => p.roles.add(rl));
+        p.goals += r.totalGoals;
+        p.assists += r.assists;
+        p.hockey += r.hockeyAssists;
+        p.ds += r.ds;
+        p.to += r.totalTO;
+        p.net += r.netImpact;
+
+        parseCountedTags(r.strengthTags, p.strengths);
+        parseCountedTags(r.strengthTags, teamStrengthTally);
+        parseCountedTags(r.lackTags, p.lacks);
+        parseCountedTags(r.lackTags, teamLackTally, r.playerName, lackByPlayer);
+
+        if (r.drops > 0) {
+          p.lacks['Drops'] = (p.lacks['Drops'] || 0) + r.drops;
+          teamLackTally['Drops'] = (teamLackTally['Drops'] || 0) + r.drops;
+          if (!lackByPlayer['Drops']) lackByPlayer['Drops'] = {};
+          lackByPlayer['Drops'][r.playerName] = (lackByPlayer['Drops'][r.playerName] || 0) + r.drops;
+        }
+        if (r.executionError > 0) {
+          p.lacks['Execution Err'] = (p.lacks['Execution Err'] || 0) + r.executionError;
+          teamLackTally['Execution Err'] = (teamLackTally['Execution Err'] || 0) + r.executionError;
+          if (!lackByPlayer['Execution Err']) lackByPlayer['Execution Err'] = {};
+          lackByPlayer['Execution Err'][r.playerName] = (lackByPlayer['Execution Err'][r.playerName] || 0) + r.executionError;
+        }
+        if (r.decisionError > 0) {
+          p.lacks['Decision Err'] = (p.lacks['Decision Err'] || 0) + r.decisionError;
+          teamLackTally['Decision Err'] = (teamLackTally['Decision Err'] || 0) + r.decisionError;
+          if (!lackByPlayer['Decision Err']) lackByPlayer['Decision Err'] = {};
+          lackByPlayer['Decision Err'][r.playerName] = (lackByPlayer['Decision Err'][r.playerName] || 0) + r.decisionError;
+        }
+      });
+
+      const playersSorted = Array.from(playerAgg.values()).sort((a, b) => b.net - a.net);
+      const topPerformersPlain = playersSorted.slice(0, 3).map(p => `${p.name} (${formatNet(p.net)})`).join(', ');
+      const topStrengthsPlain = Object.entries(teamStrengthTally)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3)
+        .map(([k, v]) => `${k} (${v}x)`)
+        .join(', ') || 'Keep building offensive flow';
+      const topLacksPlain = Object.entries(teamLackTally)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3)
+        .map(([tag, cnt]) => {
+          const who = lackByPlayer[tag]
+            ? Object.entries(lackByPlayer[tag]).map(([nm, c]) => `${nm} ${c}x`).join(', ')
+            : '';
+          return who ? `${tag} (${cnt}x — ${who})` : `${tag} (${cnt}x)`;
+        });
+
+      window._currentDayShareObj = {
+        selectedDayKey, matchCount: matchSet.size, wins, losses, dayGoals, dayAssists, dayDs, dayTO, dayNet,
+        topPerformersPlain, topStrengthsPlain, topLacksPlain
+      };
+
+      content.innerHTML = `
+        <button type="button" class="wa-share-btn" onclick="shareDayToWhatsApp()">
+          📲 Share ${selectedDayKey} Feedback to WhatsApp Group
+        </button>
+
+        <div class="summary-banner">
+          <h2>${selectedDayKey} Feedback — Goosebumps Ultimate</h2>
+          <div class="summary-sub">${matchSet.size} Matches (${wins}W - ${losses}L) · Day Net Impact: <strong>${formatNet(dayNet)}</strong></div>
+          <div class="kpi-row">
+            <div class="kpi-box"><div class="kpi-val">${dayGoals}</div><div class="kpi-lbl">Goals</div></div>
+            <div class="kpi-box"><div class="kpi-val">${dayAssists}</div><div class="kpi-lbl">Assists</div></div>
+            <div class="kpi-box"><div class="kpi-val">${dayDs}</div><div class="kpi-lbl">Def Ds</div></div>
+            <div class="kpi-box"><div class="kpi-val">${dayTO}</div><div class="kpi-lbl">Turnovers</div></div>
+          </div>
+        </div>
+
+        <div class="feedback-box">
+          <h3>Coach &amp; Captain Actionable Feedback (${selectedDayKey})</h3>
+          <div class="feedback-item"><strong>Top Impact Leaders:</strong> ${escapeHtml(topPerformersPlain || 'N/A')}</div>
+          <div class="feedback-item"><strong>What Went Well Across ${selectedDayKey}:</strong> ${escapeHtml(topStrengthsPlain)}</div>
+          <div class="feedback-item warn"><strong>Key Focus Areas Before Next Day:</strong> ${escapeHtml(topLacksPlain.length ? topLacksPlain.join(' | ') : 'Low error count across squad')}</div>
+        </div>
+
+        ${playersSorted.map(p => {
+          const nClass = p.net > 0 ? 'pos' : (p.net < 0 ? 'neg' : '');
+          const strList = Object.entries(p.strengths).map(([k, v]) => `${k} (${v})`).join(', ');
+          const lackList = Object.entries(p.lacks).map(([k, v]) => `${k} (${v})`).join(', ');
+          return `
+            <div class="ind-card">
+              <div class="ind-top">
+                <span class="ind-name">${escapeHtml(p.name)}</span>
+                <span class="net-badge ${nClass}">${selectedDayKey} Net: ${formatNet(p.net)}</span>
+              </div>
+              <div class="ind-meta">
+                Matches: <strong>${p.matches}</strong> · Points: <strong>${p.points}</strong> · Roles: <strong>${escapeHtml(Array.from(p.roles).join(', '))}</strong> ·
+                G: <strong>${p.goals}</strong> · A: <strong>${p.assists}</strong> · Ds: <strong>${p.ds}</strong> · TO: <strong>${p.to}</strong>
+              </div>
+              <div class="ind-line"><span class="strip-good"><strong>Worked Well:</strong></span> ${escapeHtml(strList || 'None recorded')}</div>
+              <div class="ind-line"><span class="strip-bad"><strong>Errors / Lacked:</strong></span> ${escapeHtml(lackList || 'Clean day')}</div>
+            </div>
+          `;
+        }).join('')}
+      `;
+    }
+
+    function shareDayToWhatsApp() {
+      const d = window._currentDayShareObj;
+      if (!d) return;
+      const lines = [
+        `*GOOSEBUMPS ULTIMATE — ${d.selectedDayKey.toUpperCase()} FEEDBACK*`,
+        `Record: *${d.wins}W - ${d.losses}L* (${d.matchCount} Matches) | Net: *${formatNet(d.dayNet)}*`,
+        `Totals: ${d.dayGoals}G · ${d.dayAssists}A · ${d.dayDs}D · ${d.dayTO}TO`,
+        ``,
+        `🏆 *Top Impact:* ${d.topPerformersPlain}`,
+        `✅ *What Went Well:* ${d.topStrengthsPlain}`,
+        `🎯 *Focus Areas:* ${d.topLacksPlain.length ? d.topLacksPlain.join(' | ') : 'Clean execution'}`
+      ];
+      openWhatsAppText(lines.join('
+'));
+    }
+
+    function selectDayFeedback(day) {
+      selectedDayKey = day;
+      renderDayFeedback();
+    }
+
+    // =========================================================================
+    // ZERO-DEPENDENCY MULTI-SHEET EXCEL (.XLSX) GENERATOR
+    // =========================================================================
+    function xmlEscape(v) {
+      return String(v == null ? '' : v)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function colLetter(colIdx) {
+      let s = '';
+      let n = colIdx;
+      while (n > 0) {
+        const rem = (n - 1) % 26;
+        s = String.fromCharCode(65 + rem) + s;
+        n = Math.floor((n - 1) / 26);
+      }
+      return s;
+    }
+
+    function buildWorksheetXml(rows) {
+      let xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>';
+      rows.forEach((row, rIdx) => {
+        const rNum = rIdx + 1;
+        xml += `<row r="${rNum}">`;
+        row.forEach((cellVal, cIdx) => {
+          if (cellVal === null || cellVal === undefined || cellVal === '') return;
+          const ref = colLetter(cIdx + 1) + rNum;
+          const styleAttr = rNum === 1 ? ' s="1"' : '';
+          if (typeof cellVal === 'string' && cellVal.startsWith('=')) {
+            xml += `<c r="${ref}"${styleAttr}><f>${xmlEscape(cellVal.slice(1))}</f></c>`;
+          } else if (typeof cellVal === 'number' && !isNaN(cellVal)) {
+            xml += `<c r="${ref}"${styleAttr}><v>${cellVal}</v></c>`;
+          } else {
+            xml += `<c r="${ref}" t="inlineStr"${styleAttr}><is><t>${xmlEscape(cellVal)}</t></is></c>`;
+          }
+        });
+        xml += '</row>';
+      });
+      xml += '</sheetData></worksheet>';
+      return xml;
+    }
+
+    const CRC_TABLE = (() => {
+      const t = new Uint32Array(256);
+      for (let i = 0; i < 256; i++) {
+        let c = i;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        t[i] = c >>> 0;
+      }
+      return t;
+    })();
+
+    function crc32(buf) {
+      let crc = 0xFFFFFFFF;
+      for (let i = 0; i < buf.length; i++) {
+        crc = CRC_TABLE[(crc ^ buf[i]) & 0xFF] ^ (crc >>> 8);
+      }
+      return (crc ^ 0xFFFFFFFF) >>> 0;
+    }
+
+    function createZipBlob(filesMap) {
+      const encoder = new TextEncoder();
+      const localParts = [];
+      const centralParts = [];
+      let offset = 0;
+
+      Object.entries(filesMap).forEach(([filename, contentStr]) => {
+        const nameBytes = encoder.encode(filename);
+        const dataBytes = encoder.encode(contentStr);
+        const crc = crc32(dataBytes);
+        const size = dataBytes.length;
+
+        const localHeader = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(localHeader.buffer);
+        lv.setUint32(0, 0x04034b50, true);
+        lv.setUint16(4, 20, true);
+        lv.setUint16(6, 0x0800, true);
+        lv.setUint16(8, 0, true);
+        lv.setUint16(10, 0, true);
+        lv.setUint16(12, 0, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, size, true);
+        lv.setUint32(22, size, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        localHeader.set(nameBytes, 30);
+
+        localParts.push(localHeader, dataBytes);
+
+        const centralHeader = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(centralHeader.buffer);
+        cv.setUint32(0, 0x02014b50, true);
+        cv.setUint16(4, 20, true);
+        cv.setUint16(6, 20, true);
+        cv.setUint16(8, 0x0800, true);
+        cv.setUint16(10, 0, true);
+        cv.setUint16(12, 0, true);
+        cv.setUint16(14, 0, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, size, true);
+        cv.setUint32(24, size, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        centralHeader.set(nameBytes, 46);
+
+        centralParts.push(centralHeader);
+        offset += localHeader.length + size;
+      });
+
+      const centralSize = centralParts.reduce((acc, p) => acc + p.length, 0);
+      const eocd = new Uint8Array(22);
+      const ev = new DataView(eocd.buffer);
+      ev.setUint32(0, 0x06054b50, true);
+      ev.setUint16(4, 0, true);
+      ev.setUint16(6, 0, true);
+      ev.setUint16(8, centralParts.length, true);
+      ev.setUint16(10, centralParts.length, true);
+      ev.setUint32(12, centralSize, true);
+      ev.setUint32(16, offset, true);
+      ev.setUint16(20, 0, true);
+
+      return new Blob([...localParts, ...centralParts, eocd], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+      });
+    }
+
+    function exportToExcel() {
+      const allNames = Array.from(new Set([
+        ...squadState.map(p => p.name),
+        ...historyLogs.map(r => r.playerName)
+      ]));
+
+      const repRows = [[
+        'Player Name', 'Matches', 'Points Played', 'Handler', 'Cutter', 'Deep',
+        'Easy Goals', 'Difficult Goals', 'Total Goals', 'Assists', 'Hockey Assists',
+        'Defensive Ds', 'Drops', 'Long Throw TO', 'Short Throw TO', 'Execution Err',
+        'Decision Err', 'Total TOs', 'Net Impact (+/-)', 'Net / 10 Pts', 'Day 1 Net', 'Day 3 Net'
+      ]];
+
+      allNames.forEach((name, idx) => {
+        const r = idx + 2;
+        const rr = idx + 2;
+        repRows.push([
+          `=IF(Roster!A${rr}="","",Roster!A${rr})`,
+          `=IF(A${r}="","",COUNTIF(Match_Logs!$F$2:$F$800,A${r}))`,
+          `=IF(A${r}="","",SUMIFS(Match_Logs!$G$2:$G$800,Match_Logs!$F$2:$F$800,A${r}))`,
+          `=IF(A${r}="","",COUNTIFS(Match_Logs!$F$2:$F$800,A${r},Match_Logs!$H$2:$H$800,"*Handler*"))`,
+          `=IF(A${r}="","",COUNTIFS(Match_Logs!$F$2:$F$800,A${r},Match_Logs!$H$2:$H$800,"*Cutter*"))`,
+          `=IF(A${r}="","",COUNTIFS(Match_Logs!$F$2:$F$800,A${r},Match_Logs!$H$2:$H$800,"*Deep*"))`,
+          `=IF(A${r}="","",SUMIFS(Match_Logs!$I$2:$I$800,Match_Logs!$F$2:$F$800,A${r}))`,
+          `=IF(A${r}="","",SUMIFS(Match_Logs!$J$2:$J$800,Match_Logs!$F$2:$F$800,A${r}))`,
+          `=IF(A${r}="","",G${r}+H${r})`,
+          `=IF(A${r}="","",SUMIFS(Match_Logs!$L$2:$L$800,Match_Logs!$F$2:$F$800,A${r}))`,
+          `=IF(A${r}="","",SUMIFS(Match_Logs!$M$2:$M$800,Match_Logs!$F$2:$F$800,A${r}))`,
+          `=IF(A${r}="","",SUMIFS(Match_Logs!$N$2:$N$800,Match_Logs!$F$2:$F$800,A${r}))`,
+          `=IF(A${r}="","",SUMIFS(Match_Logs!$O$2:$O$800,Match_Logs!$F$2:$F$800,A${r}))`,
+          `=IF(A${r}="","",SUMIFS(Match_Logs!$P$2:$P$800,Match_Logs!$F$2:$F$800,A${r}))`,
+          `=IF(A${r}="","",SUMIFS(Match_Logs!$Q$2:$Q$800,Match_Logs!$F$2:$F$800,A${r}))`,
+          `=IF(A${r}="","",SUMIFS(Match_Logs!$R$2:$R$800,Match_Logs!$F$2:$F$800,A${r}))`,
+          `=IF(A${r}="","",SUMIFS(Match_Logs!$S$2:$S$800,Match_Logs!$F$2:$F$800,A${r}))`,
+          `=IF(A${r}="","",SUMIFS(Match_Logs!$T$2:$T$800,Match_Logs!$F$2:$F$800,A${r}))`,
+          `=IF(A${r}="","",(I${r}+J${r}+L${r})-R${r})`,
+          `=IF(A${r}="","",IFERROR((S${r}/C${r})*10,0))`,
+          `=IF(A${r}="","",(SUMIFS(Match_Logs!$K$2:$K$800,Match_Logs!$F$2:$F$800,A${r},Match_Logs!$B$2:$B$800,"Day 1")+SUMIFS(Match_Logs!$L$2:$L$800,Match_Logs!$F$2:$F$800,A${r},Match_Logs!$B$2:$B$800,"Day 1")+SUMIFS(Match_Logs!$N$2:$N$800,Match_Logs!$F$2:$F$800,A${r},Match_Logs!$B$2:$B$800,"Day 1"))-SUMIFS(Match_Logs!$T$2:$T$800,Match_Logs!$F$2:$F$800,A${r},Match_Logs!$B$2:$B$800,"Day 1"))`,
+          `=IF(A${r}="","",(SUMIFS(Match_Logs!$K$2:$K$800,Match_Logs!$F$2:$F$800,A${r},Match_Logs!$B$2:$B$800,"Day 3")+SUMIFS(Match_Logs!$L$2:$L$800,Match_Logs!$F$2:$F$800,A${r},Match_Logs!$B$2:$B$800,"Day 3")+SUMIFS(Match_Logs!$N$2:$N$800,Match_Logs!$F$2:$F$800,A${r},Match_Logs!$B$2:$B$800,"Day 3"))-SUMIFS(Match_Logs!$T$2:$T$800,Match_Logs!$F$2:$F$800,A${r},Match_Logs!$B$2:$B$800,"Day 3"))`
+        ]);
+      });
+
+      const lastP = allNames.length + 1;
+      const totR = lastP + 1;
+      repRows.push([
+        'TEAM TOTALS',
+        `=SUM(B2:B${lastP})`, `=SUM(C2:C${lastP})`, `=SUM(D2:D${lastP})`, `=SUM(E2:E${lastP})`,
+        `=SUM(F2:F${lastP})`, `=SUM(G2:G${lastP})`, `=SUM(H2:H${lastP})`, `=SUM(I2:I${lastP})`,
+        `=SUM(J2:J${lastP})`, `=SUM(K2:K${lastP})`, `=SUM(L2:L${lastP})`, `=SUM(M2:M${lastP})`,
+        `=SUM(N2:N${lastP})`, `=SUM(O2:O${lastP})`, `=SUM(P2:P${lastP})`, `=SUM(Q2:Q${lastP})`,
+        `=SUM(R2:R${lastP})`, `=SUM(S2:S${lastP})`, `=IFERROR((S${totR}/C${totR})*10,0)`,
+        `=SUM(U2:U${lastP})`, `=SUM(V2:V${lastP})`
+      ]);
+
+      const logRows = [[
+        'Timestamp', 'Day', 'Match_No', 'Opponent', 'Result', 'Player_Name',
+        'Points_Played', 'Role', 'Easy_Goals', 'Difficult_Goals', 'Total_Goals',
+        'Assists', 'Hockey_Assists', 'Defensive_Ds', 'Drops', 'Long_Throw_TO',
+        'Short_Throw_TO', 'Execution_Error', 'Decision_Error', 'Total_TO',
+        'Strength_Tags', 'Lack_Tags', 'Quick_Note'
+      ]];
+
+      historyLogs.forEach((item, idx) => {
+        const r = idx + 2;
+        logRows.push([
+          item.timestamp, item.day, item.matchNo, item.opponent, item.result, item.playerName,
+          item.pointsPlayed, item.role, item.easyGoals, item.difficultGoals, `=I${r}+J${r}`,
+          item.assists, item.hockeyAssists, item.ds, item.drops, item.longThrowTO,
+          item.shortThrowTO, item.executionError, item.decisionError, `=O${r}+R${r}+S${r}`,
+          item.strengthTags, item.lackTags, item.quickNote
+        ]);
+      });
+
+      const rosterRows = [['Player_Name', 'Primary_Position', 'Jersey_No', 'Active_Status']];
+      allNames.forEach(n => rosterRows.push([n, 'Hybrid', '', 'Active']));
+
+      const filesMap = {
+        '[Content_Types].xml':
+          '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+          '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+          '<Default Extension="xml" ContentType="application/xml"/>' +
+          '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+          '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+          '<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+          '<Override PartName="/xl/worksheets/sheet3.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+          '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+          '</Types>',
+        '_rels/.rels':
+          '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+          '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+          '</Relationships>',
+        'xl/workbook.xml':
+          '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+          '<sheets>' +
+          '<sheet name="Player_Report_Card" sheetId="1" r:id="rId1"/>' +
+          '<sheet name="Match_Logs" sheetId="2" r:id="rId2"/>' +
+          '<sheet name="Roster" sheetId="3" r:id="rId3"/>' +
+          '</sheets></workbook>',
+        'xl/_rels/workbook.xml.rels':
+          '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+          '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+          '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/>' +
+          '<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet3.xml"/>' +
+          '<Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+          '</Relationships>',
+        'xl/styles.xml':
+          '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+          '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>' +
+          '<fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills>' +
+          '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>' +
+          '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+          '<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs>' +
+          '</styleSheet>',
+        'xl/worksheets/sheet1.xml': buildWorksheetXml(repRows),
+        'xl/worksheets/sheet2.xml': buildWorksheetXml(logRows),
+        'xl/worksheets/sheet3.xml': buildWorksheetXml(rosterRows)
+      };
+
+      const blob = createZipBlob(filesMap);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Goosebumps_Ultimate_Tournament_Report.xlsx';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 500);
+      showToast('Downloaded Goosebumps_Ultimate_Tournament_Report.xlsx!');
+    }
+
+    // Boot App
+    try {
+      const savedHist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+      if (Array.isArray(savedHist)) historyLogs = savedHist;
+
+      const saved = JSON.parse(localStorage.getItem(DRAFT_KEY) || 'null');
+      if (saved && Array.isArray(saved.squad) && saved.squad.length > 0) {
+        document.getElementById('daySelect').value = saved.day || 'Day 1';
+        document.getElementById('matchSelect').value = saved.matchNo || 'Match 1';
+        document.getElementById('opponentInput').value = saved.opponent || '';
+        document.getElementById('resultSelect').value = saved.result || 'Win';
+        if (Array.isArray(saved.strengthOptions)) strengthOptions = saved.strengthOptions;
+        if (Array.isArray(saved.lackOptions)) lackOptions = saved.lackOptions;
+        squadState = saved.squad;
+        activeIndex = Math.min(saved.activeIndex || 0, squadState.length - 1);
+      } else if (historyLogs.length > 0) {
+        const lastEntry = historyLogs[historyLogs.length - 1];
+        document.getElementById('daySelect').value = lastEntry.day || 'Day 1';
+        let maxMatch = 0;
+        historyLogs.forEach(item => {
+          const n = parseInt(String(item.matchNo).replace(/\D/g, ''), 10);
+          if (!isNaN(n) && n > maxMatch) maxMatch = n;
+        });
+        const nextM = 'Match ' + (maxMatch + 1);
+        const matchSel = document.getElementById('matchSelect');
+        if ([...matchSel.options].some(o => o.value === nextM)) {
+          matchSel.value = nextM;
+        }
+      }
+    } catch (e) {}
+
+    updateMatchBadge();
+    renderLogView();
+  </script>
+</body>
+</html>

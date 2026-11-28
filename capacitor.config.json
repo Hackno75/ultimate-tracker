@@ -1,0 +1,9 @@
+{
+  "appId": "com.goosebumps.ultimatetracker",
+  "appName": "Ultimate Tracker",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#0b132b"
+  }
+}
