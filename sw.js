@@ -1,4 +1,4 @@
-const CACHE_NAME = 'goosebumps-app-v3';
+const CACHE_NAME = 'goosebumps-app-v4';
 const APP_SHELL = [
   './',
   './index.html',
