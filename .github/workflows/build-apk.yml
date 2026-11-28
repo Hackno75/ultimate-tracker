@@ -23,6 +23,9 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      - name: Install Python Pillow for App Icon Resizing
+        run: python3 -m pip install --upgrade pip pillow
+
       - name: Prepare web assets & Capacitor Android project
         run: |
           mkdir -p www
@@ -32,6 +35,7 @@ jobs:
           python3 - << 'EOF'
           import os
           from PIL import Image
+
           src = Image.open("icon-512.png")
           mask = Image.open("icon-512-maskable.png")
           densities = {
