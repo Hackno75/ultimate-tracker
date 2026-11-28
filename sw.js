@@ -1,4 +1,4 @@
-const CACHE_NAME = 'goosebumps-app-v4';
+const CACHE_NAME = 'goosebumps-app-v5';
 const APP_SHELL = [
   './',
   './index.html',
@@ -25,10 +25,12 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET') return;
   event.respondWith(
     caches.match(event.request).then(cached => {
-      return cached || fetch(event.request).then(networkRes => {
-        if (event.request.method === 'GET' && networkRes && networkRes.status === 200) {
+      if (cached) return cached;
+      return fetch(event.request).then(networkRes => {
+        if (networkRes && networkRes.status === 200 && networkRes.type === 'basic') {
           const copy = networkRes.clone();
           caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
         }
