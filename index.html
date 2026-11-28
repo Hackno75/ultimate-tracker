@@ -957,7 +957,9 @@
     let selectedDayKey = 'Day 1';
     let deferredInstallPrompt = null;
 
-    if ('serviceWorker' in navigator) {
+    const isNativeCapacitor = Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+    const isHttpWeb = window.location.protocol === 'https:' || window.location.hostname === 'localhost';
+    if (!isNativeCapacitor && isHttpWeb && 'serviceWorker' in navigator) {
       window.addEventListener('load', () => {
         navigator.serviceWorker.register('./sw.js').catch(() => {});
       });
