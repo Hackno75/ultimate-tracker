@@ -259,6 +259,33 @@
       cursor: pointer;
     }
 
+    /* Editing Banner */
+    .editing-banner {
+      display: none;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid var(--amber);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: #fde68a;
+    }
+    .editing-banner.show { display: flex; }
+    .cancel-edit-btn {
+      background: transparent;
+      border: 1px solid var(--amber);
+      color: #fde68a;
+      padding: 4px 9px;
+      border-radius: 7px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
     .view-section { display: none; }
     .view-section.active { display: block; }
 
@@ -268,7 +295,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 12px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
     .grid-2-wide { display: grid; grid-template-columns: 1.4fr 1fr; gap: 8px; }
@@ -297,7 +324,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 11px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
     .filter-pills {
       display: flex;
@@ -394,6 +421,29 @@
       white-space: nowrap;
       cursor: pointer;
     }
+
+    /* Upper Submit Bar */
+    .upper-submit-wrap {
+      margin-bottom: 12px;
+    }
+    .primary-submit-btn {
+      width: 100%;
+      padding: 13px 15px;
+      border-radius: 12px;
+      border: none;
+      background: var(--wa-green);
+      color: #052e16;
+      font-size: 0.96rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(37, 211, 102, 0.25);
+    }
+    .primary-submit-btn.edit-mode {
+      background: var(--amber);
+      color: #1c1917;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.28);
+    }
+    .primary-submit-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
     /* Active Player Focused Card */
     .player-card {
@@ -597,20 +647,6 @@
 
     .note-input { margin-top: 10px; padding: 9px 10px !important; }
 
-    .primary-submit-btn {
-      width: 100%;
-      padding: 15px;
-      border-radius: 12px;
-      border: none;
-      background: var(--wa-green);
-      color: #052e16;
-      font-size: 1rem;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(37, 211, 102, 0.25);
-    }
-    .primary-submit-btn:disabled { opacity: 0.55; cursor: not-allowed; }
-
     /* WhatsApp-Style Chat List & Review Cards */
     .wa-chat-row {
       background: var(--card);
@@ -657,6 +693,12 @@
       text-overflow: ellipsis;
     }
 
+    .match-action-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
     .wa-share-btn {
       width: 100%;
       padding: 12px;
@@ -664,14 +706,24 @@
       border: none;
       background: var(--wa-green);
       color: #052e16;
-      font-size: 0.92rem;
+      font-size: 0.88rem;
       font-weight: 900;
       cursor: pointer;
-      margin-bottom: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
+    }
+    .edit-match-btn {
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--amber);
+      background: rgba(245, 158, 11, 0.16);
+      color: #fde68a;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
     .review-selector-strip {
@@ -1003,6 +1055,11 @@
 
   <!-- VIEW 1: LOG MATCH -->
   <div id="viewLog" class="view-section active">
+    <div class="editing-banner" id="editingBanner">
+      <span id="editingBannerText">Editing submitted match</span>
+      <button type="button" class="cancel-edit-btn" onclick="cancelEditMode()">Cancel Edit</button>
+    </div>
+
     <div class="match-box">
       <div class="grid-2">
         <div>
@@ -1054,9 +1111,12 @@
       </div>
     </div>
 
-    <div id="activePlayerContainer"></div>
+    <!-- Submit Button Moved Up Above Player Stats -->
+    <div class="upper-submit-wrap">
+      <button type="button" class="primary-submit-btn" id="submitBtn" onclick="submitMatch()">✓ Submit Match to Live Sheet</button>
+    </div>
 
-    <button type="button" class="primary-submit-btn" id="submitBtn" onclick="submitMatch()">✓ Submit Match to Live Sheet</button>
+    <div id="activePlayerContainer"></div>
   </div>
 
   <!-- VIEW 2: MATCH REVIEWS -->
@@ -1128,12 +1188,11 @@
   </nav>
 
   <script>
-    // Optional: Paste your deployed Google Apps Script Web App '/exec' URL here so every device connects automatically!
     const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz6kDeQMIGD8dqzMLdaFddFz71FqpWFpR5dXY6FvSYOxdZ2BqxbWUYH2R7zUQ3Fi46F/exec';
     const SCRIPT_URL_KEY = 'goosebumps_apps_script_url_v1';
     const SHEET_URL_KEY = 'goosebumps_live_sheet_url_v1';
-    const DRAFT_KEY = 'goosebumps_wa_draft_v2';
-    const HISTORY_KEY = 'goosebumps_wa_matches_v2';
+    const DRAFT_KEY = 'goosebumps_wa_draft_v3';
+    const HISTORY_KEY = 'goosebumps_wa_matches_v3';
 
     const DEFAULT_SQUAD = [
       'Pavan', 'Eshwar', 'Pranay', 'Akash', 'Akshith', 'Anil',
@@ -1170,6 +1229,7 @@
     let selectedDayKey = 'Day 1';
     let currentView = 'log';
     let isSyncing = false;
+    let isEditingMatch = false;
     let liveSheetUrl = localStorage.getItem(SHEET_URL_KEY) || '';
     let deferredInstallPrompt = null;
 
@@ -1329,6 +1389,43 @@
       }
     }
 
+    function updateEditingUI() {
+      const banner = document.getElementById('editingBanner');
+      const btn = document.getElementById('submitBtn');
+      if (isEditingMatch) {
+        const d = document.getElementById('daySelect').value;
+        const m = document.getElementById('matchSelect').value;
+        document.getElementById('editingBannerText').textContent = `Editing ${d} — ${m} (updates Live Sheet on save)`;
+        banner.classList.add('show');
+        btn.classList.add('edit-mode');
+        btn.textContent = `✓ Update ${m} in Live Sheet`;
+      } else {
+        banner.classList.remove('show');
+        btn.classList.remove('edit-mode');
+        btn.textContent = '✓ Submit Match to Live Sheet';
+      }
+    }
+
+    function cancelEditMode() {
+      if (!confirm('Discard edits and return to a blank match form?')) return;
+      isEditingMatch = false;
+      let nextM = 'Match 1';
+      let lastD = 'Day 1';
+      if (historyLogs.length > 0) {
+        let maxNum = 0;
+        historyLogs.forEach(item => {
+          if (item.day) lastD = item.day;
+          const n = parseInt(String(item.matchNo).replace(/\D/g, ''), 10);
+          if (!isNaN(n) && n > maxNum) maxNum = n;
+        });
+        nextM = 'Match ' + (maxNum + 1);
+      }
+      resetLocalFormState(lastD, nextM);
+      updateEditingUI();
+      renderLogView();
+      showToast('Edit cancelled.');
+    }
+
     function switchView(viewName) {
       currentView = viewName;
       document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
@@ -1366,9 +1463,11 @@
           squad: squadState,
           activeIndex,
           strengthOptions,
-          lackOptions
+          lackOptions,
+          isEditingMatch
         }));
       } catch (e) {}
+      updateEditingUI();
     }
 
     function saveHistory() {
@@ -1399,6 +1498,7 @@
 
     function resetLocalFormState(suggestedDay, suggestedMatchNo) {
       localStorage.removeItem(DRAFT_KEY);
+      isEditingMatch = false;
       document.getElementById('opponentInput').value = '';
       if (suggestedDay) {
         document.getElementById('daySelect').value = suggestedDay;
@@ -1412,6 +1512,7 @@
       squadState = squadState.map(p => createPlayerState(p.name));
       activeIndex = 0;
       rosterFilter = 'all';
+      updateEditingUI();
     }
 
     async function executeReset(scope) {
@@ -1439,7 +1540,6 @@
       if (!confirm(confirmMsg)) return;
       closeResetModal();
 
-      // Update local cache immediately
       if (scope === 'whole') {
         historyLogs = [];
         selectedMatchKey = '';
@@ -1462,7 +1562,7 @@
 
       const scriptUrl = getScriptUrl();
       if (!scriptUrl) {
-        showToast(`Reset ${scope} locally (connect Apps Script URL to sync Live Sheet).`);
+        showToast(`Reset ${scope} locally.`);
         return;
       }
 
@@ -1547,6 +1647,12 @@
     }
 
     function renderLogView() {
+      // Preserve any half-typed custom tag text before re-rendering the active player card
+      const prevStrInput = document.getElementById('customStrInput');
+      const prevLackInput = document.getElementById('customLackInput');
+      const savedStrDraftText = prevStrInput ? prevStrInput.value : '';
+      const savedLackDraftText = prevLackInput ? prevLackInput.value : '';
+
       const playingPlayers = squadState.filter(p => p.played);
       const filledPlayers = playingPlayers.filter(p => playerHasData(p));
       const remainingPlayers = playingPlayers.filter(p => !playerHasData(p));
@@ -1573,7 +1679,7 @@
       });
 
       if (filteredChips.length === 0) {
-        nameGrid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:10px;color:#6ee7b7;font-size:0.82rem;font-weight:700;">All playing members filled! Ready to submit below.</div>`;
+        nameGrid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:10px;color:#6ee7b7;font-size:0.82rem;font-weight:700;">All playing members filled! Tap Submit above when ready.</div>`;
       } else {
         nameGrid.innerHTML = filteredChips.map(({ p, idx }) => {
           const classes = ['name-chip'];
@@ -1643,7 +1749,7 @@
               }).join('')}
             </div>
             <div class="custom-tag-row">
-              <input type="text" id="customStrInput" placeholder="Add custom 'Worked Well' tag..." />
+              <input type="text" id="customStrInput" placeholder="Type tag, then tap + Add..." value="${escapeHtml(savedStrDraftText)}" />
               <button type="button" onclick="addCustomTag('strength')">+ Add</button>
             </div>
 
@@ -1665,7 +1771,7 @@
               }).join('')}
             </div>
             <div class="custom-tag-row">
-              <input type="text" id="customLackInput" placeholder="Add custom error / tactical tag..." />
+              <input type="text" id="customLackInput" placeholder="Type tag, then tap + Add..." value="${escapeHtml(savedLackDraftText)}" />
               <button type="button" onclick="addCustomTag('lack')">+ Add</button>
             </div>
 
@@ -1720,14 +1826,16 @@
     function addCustomTag(type) {
       if (type === 'strength') {
         const inp = document.getElementById('customStrInput');
-        const val = inp.value.trim();
+        const val = inp ? inp.value.trim() : '';
         if (!val) return;
+        inp.value = '';
         if (!strengthOptions.includes(val)) strengthOptions.push(val);
         updateTagByIndex(activeIndex, 'strength', strengthOptions.indexOf(val), 1);
       } else {
         const inp = document.getElementById('customLackInput');
-        const val = inp.value.trim();
+        const val = inp ? inp.value.trim() : '';
         if (!val) return;
+        inp.value = '';
         if (!lackOptions.includes(val)) lackOptions.push(val);
         updateTagByIndex(activeIndex, 'lack', lackOptions.indexOf(val), 1);
       }
@@ -1749,6 +1857,93 @@
       renderLogView();
     }
 
+    // ==========================================
+    // EDIT AN ALREADY SUBMITTED MATCH
+    // ==========================================
+    function parseTagStringToMap(str, optionsArr) {
+      const map = {};
+      if (!str) return map;
+      str.split(',').map(s => s.trim()).filter(Boolean).forEach(token => {
+        const m = token.match(/^(.*?)\s*\((\d+)\)$/);
+        const label = m ? m[1].trim() : token;
+        const count = m ? parseInt(m[2], 10) : 1;
+        if (label) {
+          map[label] = count;
+          if (Array.isArray(optionsArr) && !optionsArr.includes(label)) {
+            optionsArr.push(label);
+          }
+        }
+      });
+      return map;
+    }
+
+    function editSelectedMatch() {
+      const m = window._currentMatchShareObj && window._currentMatchShareObj.m;
+      if (!m) return;
+
+      document.getElementById('daySelect').value = m.day;
+      const matchSel = document.getElementById('matchSelect');
+      if ([...matchSel.options].some(o => o.value === m.matchNo)) {
+        matchSel.value = m.matchNo;
+      }
+      document.getElementById('opponentInput').value = m.opponent === 'Opponent' ? '' : m.opponent;
+      document.getElementById('resultSelect').value = m.result || 'Win';
+
+      const loggedByName = new Map();
+      m.players.forEach(row => {
+        loggedByName.set(row.playerName.toLowerCase(), row);
+      });
+
+      // Ensure any extra/sub players from that match exist in squadState
+      const existingNames = new Set(squadState.map(p => p.name.toLowerCase()));
+      m.players.forEach(row => {
+        if (!existingNames.has(row.playerName.toLowerCase())) {
+          squadState.push(createPlayerState(row.playerName));
+        }
+      });
+
+      squadState = squadState.map(p => {
+        const row = loggedByName.get(p.name.toLowerCase());
+        if (!row) {
+          const dnpState = createPlayerState(p.name);
+          dnpState.played = false;
+          return dnpState;
+        }
+        const rolesArr = String(row.role || 'Cutter')
+          .split(',')
+          .map(s => s.trim())
+          .filter(Boolean);
+
+        return {
+          name: p.name,
+          played: true,
+          pointsPlayed: Number(row.pointsPlayed) || 0,
+          roles: rolesArr.length ? rolesArr : ['Cutter'],
+          easyGoals: Number(row.easyGoals) || 0,
+          difficultGoals: Number(row.difficultGoals) || 0,
+          assists: Number(row.assists) || 0,
+          hockeyAssists: Number(row.hockeyAssists) || 0,
+          ds: Number(row.ds) || 0,
+          drops: Number(row.drops) || 0,
+          longThrowTO: Number(row.longThrowTO) || 0,
+          shortThrowTO: Number(row.shortThrowTO) || 0,
+          executionError: Number(row.executionError) || 0,
+          decisionError: Number(row.decisionError) || 0,
+          strengthCounts: parseTagStringToMap(row.strengthTags, strengthOptions),
+          lackCounts: parseTagStringToMap(row.lackTags, lackOptions),
+          note: row.quickNote || ''
+        };
+      });
+
+      const firstPlayedIdx = squadState.findIndex(p => p.played);
+      activeIndex = firstPlayedIdx >= 0 ? firstPlayedIdx : 0;
+      rosterFilter = 'all';
+      isEditingMatch = true;
+      saveDraft();
+      switchView('log');
+      showToast(`Loaded ${m.day} — ${m.matchNo} for editing.`);
+    }
+
     async function submitMatch() {
       const playing = squadState.filter(p => p.played);
       if (playing.length === 0) {
@@ -1760,10 +1955,20 @@
       const matchNo = document.getElementById('matchSelect').value;
       const opponent = document.getElementById('opponentInput').value.trim() || 'Opponent';
       const result = document.getElementById('resultSelect').value;
+      const filledCount = playing.filter(p => playerHasData(p)).length;
+
+      // Explicit confirmation prompt so nothing submits until you confirm
+      const actionWord = isEditingMatch ? 'Update' : 'Submit';
+      const confirmed = confirm(
+        `${actionWord} ${day} — ${matchNo} vs. ${opponent} (${result})?\n\n` +
+        `• Active Players: ${playing.length} (${filledCount} with stats logged)\n` +
+        `• Destination: Live Google Sheet`
+      );
+      if (!confirmed) return;
 
       const btn = document.getElementById('submitBtn');
       btn.disabled = true;
-      btn.textContent = 'Saving to Live Sheet...';
+      btn.textContent = isEditingMatch ? 'Updating Live Sheet...' : 'Saving to Live Sheet...';
 
       const scriptUrl = getScriptUrl();
 
@@ -1794,21 +1999,22 @@
           saveHistory();
           selectedMatchKey = `${day}::${matchNo}`;
           selectedDayKey = day;
+          const wasEdit = isEditingMatch;
           resetLocalFormState(day, data.nextMatchNo);
 
           btn.disabled = false;
-          btn.textContent = '✓ Submit Match to Live Sheet';
-          showToast(`Saved ${matchNo} to Live Google Sheet!`);
+          updateEditingUI();
+          showToast(wasEdit ? `Updated ${matchNo} in Live Google Sheet!` : `Saved ${matchNo} to Live Google Sheet!`);
           switchView('matchRev');
           return;
         } catch (err) {
           btn.disabled = false;
-          btn.textContent = '✓ Submit Match to Live Sheet';
+          updateEditingUI();
           showToast(`Live Sheet sync failed (${err.message}). Saved locally on phone.`, true);
         }
       } else {
         btn.disabled = false;
-        btn.textContent = '✓ Submit Match to Live Sheet';
+        updateEditingUI();
       }
 
       // Fallback local save if offline or script URL not connected yet
@@ -1950,9 +2156,14 @@
       window._currentMatchShareObj = { m, totGoals, totAssists, totDs, totTO, totNet, sortedPlayers };
 
       content.innerHTML = `
-        <button type="button" class="wa-share-btn" onclick="shareMatchToWhatsApp()">
-          📲 Share ${escapeHtml(m.matchNo)} Review to WhatsApp Group
-        </button>
+        <div class="match-action-row">
+          <button type="button" class="wa-share-btn" onclick="shareMatchToWhatsApp()">
+            📲 Share ${escapeHtml(m.matchNo)} to WhatsApp
+          </button>
+          <button type="button" class="edit-match-btn" onclick="editSelectedMatch()">
+            ✏️ Edit Match
+          </button>
+        </div>
 
         <div class="summary-banner">
           <h2>${escapeHtml(m.matchNo)} Review — vs. ${escapeHtml(m.opponent)} (${escapeHtml(m.result)})</h2>
@@ -2162,7 +2373,7 @@
       };
 
       content.innerHTML = `
-        <button type="button" class="wa-share-btn" onclick="shareDayToWhatsApp()">
+        <button type="button" class="wa-share-btn" style="margin-bottom:12px;" onclick="shareDayToWhatsApp()">
           📲 Share ${selectedDayKey} Feedback to WhatsApp Group
         </button>
 
@@ -2227,7 +2438,7 @@
     }
 
     // ==========================================
-    // LIVE GOOGLE SHEET SYNC (Manual + Auto-Poll)
+    // LIVE GOOGLE SHEET SYNC (Never interrupts active typing in Log Match)
     // ==========================================
     async function syncFromSheet(manual = false) {
       const scriptUrl = getScriptUrl();
@@ -2262,17 +2473,22 @@
           saveHistory();
         }
 
+        // Only merge new roster players silently without re-rendering an active typing form
+        let rosterAdded = false;
         if (Array.isArray(data.players) && data.players.length > 0) {
           const existingNames = new Set(squadState.map(p => p.name.toLowerCase()));
           data.players.forEach(nm => {
             if (!existingNames.has(nm.toLowerCase())) {
               squadState.push(createPlayerState(nm));
+              rosterAdded = true;
             }
           });
         }
 
+        // Only suggest next Day/Match on initial boot when form is completely untouched
         const hasDraft = Boolean(localStorage.getItem(DRAFT_KEY));
-        if (!hasDraft && data.suggestedDay && data.suggestedMatchNo) {
+        const formUntouched = !hasDraft && !isEditingMatch && !squadState.some(p => playerHasData(p)) && !document.getElementById('opponentInput').value.trim();
+        if (formUntouched && data.suggestedDay && data.suggestedMatchNo) {
           document.getElementById('daySelect').value = data.suggestedDay;
           const matchSel = document.getElementById('matchSelect');
           if ([...matchSel.options].some(o => o.value === data.suggestedMatchNo)) {
@@ -2280,9 +2496,13 @@
           }
         }
 
-        if (currentView === 'matchRev') renderMatchReviews();
-        else if (currentView === 'dayRev') renderDayFeedback();
-        else renderLogView();
+        if (currentView === 'matchRev') {
+          renderMatchReviews();
+        } else if (currentView === 'dayRev') {
+          renderDayFeedback();
+        } else if (manual || rosterAdded) {
+          renderLogView();
+        }
 
         if (manual) {
           showToast(`Synced live with Google Sheet (${historyLogs.length} player logs).`);
@@ -2581,6 +2801,7 @@
         if (Array.isArray(saved.lackOptions)) lackOptions = saved.lackOptions;
         squadState = saved.squad;
         activeIndex = Math.min(saved.activeIndex || 0, squadState.length - 1);
+        isEditingMatch = Boolean(saved.isEditingMatch);
       } else if (historyLogs.length > 0) {
         const lastEntry = historyLogs[historyLogs.length - 1];
         document.getElementById('daySelect').value = lastEntry.day || 'Day 1';
@@ -2598,16 +2819,17 @@
     } catch (e) {}
 
     updateLiveBadgeUI();
+    updateEditingUI();
     updateMatchBadge();
     renderLogView();
 
-    // Initial live sync + 12-second background polling
+    // Initial live sync + 15-second background polling (only updates Reviews/Day tabs, never interrupts Log Match typing)
     if (getScriptUrl()) {
       syncFromSheet(false);
     }
     setInterval(() => {
       if (!document.hidden && getScriptUrl()) syncFromSheet(false);
-    }, 12000);
+    }, 15000);
   </script>
 </body>
 </html>
