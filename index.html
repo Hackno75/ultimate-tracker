@@ -47,7 +47,7 @@
       margin: 0 auto;
     }
 
-    /* Native App Top Bar (WhatsApp-style App Header) */
+    /* Native App Top Bar */
     .app-topbar {
       position: fixed;
       top: 0;
@@ -65,63 +65,112 @@
       width: 100%;
       max-width: 640px;
       margin: 0 auto;
-      padding: 0 14px;
+      padding: 0 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
     }
     .brand-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       min-width: 0;
     }
     .brand-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
       border: 1.5px solid var(--crimson);
       flex-shrink: 0;
     }
     .brand-titles h1 {
-      font-size: 1.02rem;
+      font-size: 0.96rem;
       font-weight: 800;
       color: #ffffff;
       line-height: 1.15;
+      white-space: nowrap;
     }
-    .brand-titles .byline {
-      font-size: 0.68rem;
-      font-weight: 700;
-      color: #fca5a5;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
+    .live-badge-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 2px;
     }
+    .live-sheet-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.65rem;
+      font-weight: 800;
+      color: #6ee7b7;
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      padding: 1px 7px;
+      border-radius: 10px;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .live-sheet-link.offline {
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+      box-shadow: 0 0 6px #10b981;
+      animation: pulseLive 1.8s infinite;
+    }
+    .live-sheet-link.offline .live-dot {
+      background: #f59e0b;
+      box-shadow: none;
+      animation: none;
+    }
+    @keyframes pulseLive {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 5px;
+      flex-shrink: 0;
     }
     .pill-status {
-      font-size: 0.72rem;
+      font-size: 0.69rem;
       font-weight: 700;
-      padding: 5px 8px;
+      padding: 5px 7px;
       border-radius: 8px;
       background: var(--card);
       border: 1px solid var(--border);
       color: #cbd5e1;
     }
-    .icon-action-btn {
-      font-size: 0.74rem;
+    .sync-top-btn {
+      font-size: 0.71rem;
       font-weight: 800;
-      padding: 6px 10px;
+      padding: 5px 8px;
       border-radius: 8px;
       cursor: pointer;
-      border: 1px solid var(--primary);
-      background: rgba(16, 185, 129, 0.16);
-      color: #6ee7b7;
+      border: 1px solid rgba(59, 130, 246, 0.5);
+      background: rgba(59, 130, 246, 0.18);
+      color: #93c5fd;
+    }
+    .reset-top-btn {
+      font-size: 0.71rem;
+      font-weight: 800;
+      padding: 5px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: 1px solid rgba(230, 57, 70, 0.55);
+      background: rgba(230, 57, 70, 0.18);
+      color: #fca5a5;
     }
 
-    /* Native App Bottom Navigation Bar (Like WhatsApp) */
+    /* Native App Bottom Navigation Bar */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -162,9 +211,7 @@
       border-radius: 16px;
       transition: background 0.15s;
     }
-    .bnav-item.active {
-      color: #ffffff;
-    }
+    .bnav-item.active { color: #ffffff; }
     .bnav-item.active .bnav-icon {
       background: rgba(230, 57, 70, 0.28);
       color: #ff758f;
@@ -234,7 +281,7 @@
       margin-bottom: 3px;
       font-weight: 700;
     }
-    select, input[type="text"] {
+    select, input[type="text"], input[type="url"] {
       width: 100%;
       padding: 9px 10px;
       border-radius: 9px;
@@ -408,7 +455,6 @@
       color: var(--muted);
     }
 
-    /* WhatsApp-style Live Player Summary Bubble */
     .wa-bubble {
       margin-top: 9px;
       padding: 9px 11px;
@@ -563,6 +609,7 @@
       cursor: pointer;
       box-shadow: 0 6px 18px rgba(37, 211, 102, 0.25);
     }
+    .primary-submit-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
     /* WhatsApp-Style Chat List & Review Cards */
     .wa-chat-row {
@@ -741,6 +788,7 @@
       cursor: pointer;
     }
     .tool-btn.green { background: var(--primary); color: #052e16; }
+    .tool-btn.blue { background: #2563eb; color: #fff; }
     .tool-btn.dark { background: var(--bg); color: #fff; border: 1px solid var(--border); }
     .tool-btn.red { background: rgba(230, 57, 70, 0.2); color: #fca5a5; border: 1px solid var(--crimson); }
 
@@ -752,6 +800,91 @@
       text-align: center;
       color: var(--muted);
       font-size: 0.88rem;
+    }
+
+    /* Reset Scope Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.84);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 500;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.6);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .modal-header h2 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #fca5a5;
+    }
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 1.25rem;
+      cursor: pointer;
+      padding: 2px 6px;
+    }
+    .modal-sub {
+      font-size: 0.79rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+    .scope-picker-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 8px 0 12px;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+    .reset-option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      margin-bottom: 8px;
+      cursor: pointer;
+      display: block;
+    }
+    .reset-option-btn.danger-opt {
+      border-color: rgba(230, 57, 70, 0.45);
+      background: rgba(230, 57, 70, 0.08);
+    }
+    .opt-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      display: block;
+      margin-bottom: 2px;
+    }
+    .opt-desc {
+      font-size: 0.74rem;
+      color: var(--muted);
+      display: block;
     }
 
     #toast {
@@ -785,13 +918,77 @@
         <img src="icon-192.png" alt="Goosebumps Ultimate" class="brand-icon" />
         <div class="brand-titles">
           <h1>Ultimate Tracker</h1>
-          <span class="byline">by Goosebumps Ultimate</span>
+          <div class="live-badge-row">
+            <a id="liveSheetBadge" class="live-sheet-link offline" href="#" target="_blank" rel="noopener" onclick="handleLiveBadgeClick(event)">
+              <span class="live-dot"></span> <span id="liveBadgeText">Connect Sheet</span>
+            </a>
+          </div>
         </div>
       </div>
       <div class="topbar-actions">
         <span class="pill-status" id="rosterCount">Rem: 17</span>
-        <button type="button" class="icon-action-btn" onclick="exportToExcel()">↓ .xlsx</button>
+        <button type="button" class="sync-top-btn" id="syncBtn" onclick="syncFromSheet(true)">↻ Sync</button>
+        <button type="button" class="reset-top-btn" onclick="openResetModal()">Reset</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Reset Scope Modal (Draft / Match / Day / Whole Tournament) -->
+  <div id="resetModal" class="modal-backdrop" onclick="closeResetModalOnBackdrop(event)">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Reset Options (Live Sheet &amp; App)</h2>
+        <button type="button" class="modal-close" onclick="closeResetModal()">✕</button>
+      </div>
+      <p class="modal-sub">
+        Choose whether to clear only your unsaved phone inputs or erase logged rows directly from the <strong>Live Google Sheet</strong> &amp; app.
+      </p>
+
+      <div class="scope-picker-row">
+        <div>
+          <label>Target Day</label>
+          <select id="resetDaySelect">
+            <option value="Day 1">Day 1</option>
+            <option value="Day 2">Day 2</option>
+            <option value="Day 3">Day 3</option>
+          </select>
+        </div>
+        <div>
+          <label>Target Match</label>
+          <select id="resetMatchSelect">
+            <option value="Match 1">Match 1</option>
+            <option value="Match 2">Match 2</option>
+            <option value="Match 3">Match 3</option>
+            <option value="Match 4">Match 4</option>
+            <option value="Match 5">Match 5</option>
+            <option value="Match 6">Match 6</option>
+            <option value="Match 7">Match 7</option>
+            <option value="Match 8">Match 8</option>
+            <option value="Match 9">Match 9</option>
+            <option value="Match 10">Match 10</option>
+          </select>
+        </div>
+      </div>
+
+      <button type="button" class="reset-option-btn" onclick="executeReset('draft')">
+        <span class="opt-title">1. Reset Current Unsaved Form Only</span>
+        <span class="opt-desc">Clears local phone counters back to 0 without deleting saved matches.</span>
+      </button>
+
+      <button type="button" class="reset-option-btn danger-opt" onclick="executeReset('match')">
+        <span class="opt-title">2. Reset Selected Match (Live Sheet + App)</span>
+        <span class="opt-desc">Deletes all logged rows for the chosen Day &amp; Match in Google Sheets.</span>
+      </button>
+
+      <button type="button" class="reset-option-btn danger-opt" onclick="executeReset('day')">
+        <span class="opt-title">3. Reset Selected Day (Live Sheet + App)</span>
+        <span class="opt-desc">Deletes all matches logged under the chosen Day in Google Sheets.</span>
+      </button>
+
+      <button type="button" class="reset-option-btn danger-opt" onclick="executeReset('whole')">
+        <span class="opt-title">4. Reset Whole Tournament (Live Sheet + App)</span>
+        <span class="opt-desc">Wipes all Match_Logs rows in Google Sheets and resets everything to Match 1.</span>
+      </button>
     </div>
   </div>
 
@@ -859,10 +1056,10 @@
 
     <div id="activePlayerContainer"></div>
 
-    <button type="button" class="primary-submit-btn" onclick="submitMatch()">✓ Submit Match &amp; Open Review</button>
+    <button type="button" class="primary-submit-btn" id="submitBtn" onclick="submitMatch()">✓ Submit Match to Live Sheet</button>
   </div>
 
-  <!-- VIEW 2: MATCH REVIEWS (WhatsApp-style Match Threads + Share to WhatsApp) -->
+  <!-- VIEW 2: MATCH REVIEWS -->
   <div id="viewMatchRev" class="view-section">
     <div id="matchThreadsList"></div>
     <div id="matchReviewContent"></div>
@@ -874,28 +1071,40 @@
     <div id="dayFeedbackContent"></div>
   </div>
 
-  <!-- VIEW 4: EXPORT & DATA -->
+  <!-- VIEW 4: LIVE SHEET, EXCEL & SHARE -->
   <div id="viewData" class="view-section">
     <div class="tool-card">
-      <h3>1. Export Full Tournament Excel (.xlsx)</h3>
-      <p>Downloads <strong>Goosebumps_Ultimate_Tournament_Report.xlsx</strong> with 3 sheets (<em>Player_Report_Card</em>, <em>Match_Logs</em>, <em>Roster</em>) and live formulas straight to your phone.</p>
+      <h3>1. Live Google Sheet Connection (Apps Script Web App URL)</h3>
+      <p>Paste your deployed Google Apps Script <code>/exec</code> URL below so every match syncs live across phones and updates your Google Sheet automatically.</p>
+      <div style="margin-bottom:8px;">
+        <input type="url" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button type="button" class="tool-btn blue" onclick="saveScriptUrl()">Save &amp; Connect Live</button>
+        <button type="button" class="tool-btn dark" id="openLiveSheetBtn" onclick="openConnectedSheet()">Open Live Sheet ↗</button>
+      </div>
+    </div>
+
+    <div class="tool-card">
+      <h3>2. Export Offline Excel Backup (.xlsx)</h3>
+      <p>Downloads <strong>Goosebumps_Ultimate_Tournament_Report.xlsx</strong> with 3 sheets (<em>Player_Report_Card</em>, <em>Match_Logs</em>, <em>Roster</em>) and live formulas.</p>
       <button type="button" class="tool-btn green" onclick="exportToExcel()">Download Excel Report (.xlsx)</button>
     </div>
 
     <div class="tool-card">
-      <h3>2. Share App Link on WhatsApp</h3>
-      <p>Send the app install link to your Goosebumps Ultimate captains or sideline trackers.</p>
+      <h3>3. Share App Link on WhatsApp</h3>
+      <p>Send the GitHub app install link to your Goosebumps Ultimate captains or sideline trackers.</p>
       <button type="button" class="tool-btn dark" onclick="shareAppLinkOnWhatsApp()">Share App Link on WhatsApp</button>
     </div>
 
     <div class="tool-card">
-      <h3>3. Reset Current Unsaved Match</h3>
-      <p>Clears the currently open match form back to 0 without deleting your already-submitted Match Reviews.</p>
-      <button type="button" class="tool-btn red" onclick="clearDraft()">Reset Current Match Form</button>
+      <h3>4. Reset Match / Day / Whole Tournament</h3>
+      <p>Open the scoped Reset menu to clear the unsaved draft or wipe a specific Match, Day, or the Whole Tournament from the Live Google Sheet.</p>
+      <button type="button" class="tool-btn red" onclick="openResetModal()">Open Scoped Reset Menu</button>
     </div>
   </div>
 
-  <!-- Native Bottom Tab Bar (Like WhatsApp) -->
+  <!-- Native Bottom Tab Bar -->
   <nav class="bottom-nav">
     <div class="bottom-nav-inner">
       <button type="button" class="bnav-item active" id="navLog" onclick="switchView('log')">
@@ -912,15 +1121,20 @@
         <span>Day Review</span>
       </button>
       <button type="button" class="bnav-item" id="navData" onclick="switchView('data')">
-        <span class="bnav-icon">📥</span>
-        <span>Excel &amp; Share</span>
+        <span class="bnav-icon">☁️</span>
+        <span>Live &amp; Excel</span>
       </button>
     </div>
   </nav>
 
   <script>
-    const DRAFT_KEY = 'goosebumps_wa_draft_v1';
-    const HISTORY_KEY = 'goosebumps_wa_matches_v1';
+    // Optional: Paste your deployed Google Apps Script Web App '/exec' URL here so every device connects automatically!
+    const DEFAULT_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbz6kDeQMIGD8dqzMLdaFddFz71FqpWFpR5dXY6FvSYOxdZ2BqxbWUYH2R7zUQ3Fi46F/exec';
+
+    const SCRIPT_URL_KEY = 'goosebumps_apps_script_url_v1';
+    const SHEET_URL_KEY = 'goosebumps_live_sheet_url_v1';
+    const DRAFT_KEY = 'goosebumps_wa_draft_v2';
+    const HISTORY_KEY = 'goosebumps_wa_matches_v2';
 
     const DEFAULT_SQUAD = [
       'Pavan', 'Eshwar', 'Pranay', 'Akash', 'Akshith', 'Anil',
@@ -955,7 +1169,61 @@
     let historyLogs = [];
     let selectedMatchKey = '';
     let selectedDayKey = 'Day 1';
+    let currentView = 'log';
+    let isSyncing = false;
+    let liveSheetUrl = localStorage.getItem(SHEET_URL_KEY) || '';
     let deferredInstallPrompt = null;
+
+    function getScriptUrl() {
+      return (localStorage.getItem(SCRIPT_URL_KEY) || DEFAULT_APPS_SCRIPT_URL || '').trim();
+    }
+
+    function updateLiveBadgeUI() {
+      const badge = document.getElementById('liveSheetBadge');
+      const txt = document.getElementById('liveBadgeText');
+      const apiUrl = getScriptUrl();
+
+      if (apiUrl && liveSheetUrl) {
+        badge.classList.remove('offline');
+        badge.href = liveSheetUrl;
+        txt.textContent = 'Live Sheet ↗';
+      } else if (apiUrl) {
+        badge.classList.remove('offline');
+        badge.href = '#';
+        txt.textContent = 'Live Connected';
+      } else {
+        badge.classList.add('offline');
+        badge.href = '#';
+        txt.textContent = 'Link Live Sheet';
+      }
+    }
+
+    function handleLiveBadgeClick(e) {
+      if (!liveSheetUrl) {
+        e.preventDefault();
+        switchView('data');
+        showToast('Paste your Google Apps Script /exec URL to link the Live Sheet.');
+      }
+    }
+
+    function openConnectedSheet() {
+      if (liveSheetUrl) {
+        window.open(liveSheetUrl, '_blank', 'noopener');
+      } else {
+        showToast('Save your Apps Script URL first and sync to get the Live Sheet link.', true);
+      }
+    }
+
+    function saveScriptUrl() {
+      const val = document.getElementById('scriptUrlInput').value.trim();
+      if (!val || !val.startsWith('https://script.google.com/')) {
+        showToast('Please paste a valid https://script.google.com/macros/s/.../exec URL.', true);
+        return;
+      }
+      localStorage.setItem(SCRIPT_URL_KEY, val);
+      updateLiveBadgeUI();
+      syncFromSheet(true);
+    }
 
     const isNativeCapacitor = Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
     const isHttpWeb = window.location.protocol === 'https:' || window.location.hostname === 'localhost';
@@ -1063,6 +1331,7 @@
     }
 
     function switchView(viewName) {
+      currentView = viewName;
       document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
       document.querySelectorAll('.bnav-item').forEach(el => el.classList.remove('active'));
 
@@ -1074,13 +1343,16 @@
         document.getElementById('viewMatchRev').classList.add('active');
         document.getElementById('navMatchRev').classList.add('active');
         renderMatchReviews();
+        syncFromSheet(false);
       } else if (viewName === 'dayRev') {
         document.getElementById('viewDayRev').classList.add('active');
         document.getElementById('navDayRev').classList.add('active');
         renderDayFeedback();
+        syncFromSheet(false);
       } else if (viewName === 'data') {
         document.getElementById('viewData').classList.add('active');
         document.getElementById('navData').classList.add('active');
+        document.getElementById('scriptUrlInput').value = getScriptUrl();
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
@@ -1107,15 +1379,122 @@
       updateMatchBadge();
     }
 
-    function clearDraft() {
-      if (!confirm('Reset current unsaved match numbers back to 0?')) return;
+    // ==========================================
+    // SCOPED RESET MODAL (Draft / Match / Day / Whole)
+    // ==========================================
+    function openResetModal() {
+      document.getElementById('resetDaySelect').value = document.getElementById('daySelect').value;
+      document.getElementById('resetMatchSelect').value = document.getElementById('matchSelect').value;
+      document.getElementById('resetModal').classList.add('open');
+    }
+
+    function closeResetModal() {
+      document.getElementById('resetModal').classList.remove('open');
+    }
+
+    function closeResetModalOnBackdrop(e) {
+      if (e.target && e.target.id === 'resetModal') {
+        closeResetModal();
+      }
+    }
+
+    function resetLocalFormState(suggestedDay, suggestedMatchNo) {
       localStorage.removeItem(DRAFT_KEY);
       document.getElementById('opponentInput').value = '';
+      if (suggestedDay) {
+        document.getElementById('daySelect').value = suggestedDay;
+      }
+      if (suggestedMatchNo) {
+        const matchSel = document.getElementById('matchSelect');
+        if ([...matchSel.options].some(o => o.value === suggestedMatchNo)) {
+          matchSel.value = suggestedMatchNo;
+        }
+      }
       squadState = squadState.map(p => createPlayerState(p.name));
       activeIndex = 0;
       rosterFilter = 'all';
-      renderLogView();
-      showToast('Current match form reset to 0.');
+    }
+
+    async function executeReset(scope) {
+      const targetDay = document.getElementById('resetDaySelect').value;
+      const targetMatch = document.getElementById('resetMatchSelect').value;
+
+      if (scope === 'draft') {
+        if (!confirm('Reset current unsaved match numbers back to 0?')) return;
+        closeResetModal();
+        resetLocalFormState();
+        renderLogView();
+        showToast('Unsaved match draft cleared to 0.');
+        return;
+      }
+
+      let confirmMsg = '';
+      if (scope === 'match') {
+        confirmMsg = `Delete ALL logged data for ${targetDay} — ${targetMatch} from the Live Google Sheet & app?`;
+      } else if (scope === 'day') {
+        confirmMsg = `Delete ALL matches logged for ${targetDay} from the Live Google Sheet & app?`;
+      } else if (scope === 'whole') {
+        confirmMsg = 'WARNING: Delete ALL tournament match logs from the Live Google Sheet & app and start fresh at Day 1 / Match 1?';
+      }
+
+      if (!confirm(confirmMsg)) return;
+      closeResetModal();
+
+      // Update local cache immediately
+      if (scope === 'whole') {
+        historyLogs = [];
+        selectedMatchKey = '';
+        selectedDayKey = 'Day 1';
+        resetLocalFormState('Day 1', 'Match 1');
+      } else if (scope === 'day') {
+        historyLogs = historyLogs.filter(r => r.day !== targetDay);
+        if (selectedDayKey === targetDay) selectedMatchKey = '';
+        resetLocalFormState(targetDay, 'Match 1');
+      } else if (scope === 'match') {
+        historyLogs = historyLogs.filter(r => !(r.day === targetDay && r.matchNo === targetMatch));
+        if (selectedMatchKey === `${targetDay}::${targetMatch}`) selectedMatchKey = '';
+        resetLocalFormState(targetDay, targetMatch);
+      }
+      saveHistory();
+
+      if (currentView === 'log') renderLogView();
+      else if (currentView === 'matchRev') renderMatchReviews();
+      else if (currentView === 'dayRev') renderDayFeedback();
+
+      const scriptUrl = getScriptUrl();
+      if (!scriptUrl) {
+        showToast(`Reset ${scope} locally (connect Apps Script URL to sync Live Sheet).`);
+        return;
+      }
+
+      showToast('Syncing reset to Live Google Sheet...');
+      try {
+        const res = await fetch(scriptUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'reset',
+            scope: scope,
+            day: targetDay,
+            matchNo: targetMatch
+          })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'Reset failed');
+
+        historyLogs = data.historyLogs || [];
+        saveHistory();
+        if (data.suggestedDay && data.suggestedMatchNo) {
+          resetLocalFormState(data.suggestedDay, data.suggestedMatchNo);
+        }
+        if (currentView === 'log') renderLogView();
+        else if (currentView === 'matchRev') renderMatchReviews();
+        else if (currentView === 'dayRev') renderDayFeedback();
+
+        showToast(`Live Google Sheet reset complete (${data.deletedCount || 0} rows removed).`);
+      } catch (err) {
+        showToast(err.message || 'Error resetting Live Google Sheet.', true);
+      }
     }
 
     function showToast(msg, isError = false) {
@@ -1124,7 +1503,7 @@
       t.style.background = isError ? '#7f1d1d' : '#065f46';
       t.style.borderColor = isError ? '#e63946' : '#10b981';
       t.style.display = 'block';
-      setTimeout(() => { t.style.display = 'none'; }, 3200);
+      setTimeout(() => { t.style.display = 'none'; }, 3400);
     }
 
     function openWhatsAppText(messageText) {
@@ -1134,7 +1513,7 @@
 
     function shareAppLinkOnWhatsApp() {
       const appUrl = window.location.href.split('#')[0];
-      const msg = `*Ultimate Tracker — Goosebumps Ultimate*\nOpen & install our tournament performance tracker app:\n${appUrl}`;
+      const msg = `*Ultimate Tracker — Goosebumps Ultimate*\nOpen & install our live tournament tracker app:\n${appUrl}`;
       openWhatsAppText(msg);
     }
 
@@ -1371,7 +1750,7 @@
       renderLogView();
     }
 
-    function submitMatch() {
+    async function submitMatch() {
       const playing = squadState.filter(p => p.played);
       if (playing.length === 0) {
         showToast('Mark at least one player as Played before submitting.', true);
@@ -1382,6 +1761,58 @@
       const matchNo = document.getElementById('matchSelect').value;
       const opponent = document.getElementById('opponentInput').value.trim() || 'Opponent';
       const result = document.getElementById('resultSelect').value;
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.textContent = 'Saving to Live Sheet...';
+
+      const scriptUrl = getScriptUrl();
+
+      if (scriptUrl) {
+        try {
+          const res = await fetch(scriptUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'submit',
+              day,
+              matchNo,
+              opponent,
+              result,
+              players: squadState
+            })
+          });
+          const data = await res.json();
+          if (!data.success) throw new Error(data.error || 'Sheet save error');
+
+          if (data.sheetUrl) {
+            liveSheetUrl = data.sheetUrl;
+            localStorage.setItem(SHEET_URL_KEY, liveSheetUrl);
+            updateLiveBadgeUI();
+          }
+
+          historyLogs = data.historyLogs || [];
+          saveHistory();
+          selectedMatchKey = `${day}::${matchNo}`;
+          selectedDayKey = day;
+          resetLocalFormState(day, data.nextMatchNo);
+
+          btn.disabled = false;
+          btn.textContent = '✓ Submit Match to Live Sheet';
+          showToast(`Saved ${matchNo} to Live Google Sheet!`);
+          switchView('matchRev');
+          return;
+        } catch (err) {
+          btn.disabled = false;
+          btn.textContent = '✓ Submit Match to Live Sheet';
+          showToast(`Live Sheet sync failed (${err.message}). Saved locally on phone.`, true);
+        }
+      } else {
+        btn.disabled = false;
+        btn.textContent = '✓ Submit Match to Live Sheet';
+      }
+
+      // Fallback local save if offline or script URL not connected yet
       const now = new Date();
       const timestamp = now.getFullYear() + '-' +
         String(now.getMonth() + 1).padStart(2, '0') + '-' +
@@ -1444,24 +1875,14 @@
       });
 
       saveHistory();
-      localStorage.removeItem(DRAFT_KEY);
-
       selectedMatchKey = `${day}::${matchNo}`;
       selectedDayKey = day;
-
       const currentNum = parseInt(String(matchNo).replace(/\D/g, ''), 10) || 1;
-      const nextMatchNo = 'Match ' + (currentNum + 1);
-      document.getElementById('opponentInput').value = '';
-      const matchSel = document.getElementById('matchSelect');
-      if ([...matchSel.options].some(o => o.value === nextMatchNo)) {
-        matchSel.value = nextMatchNo;
+      resetLocalFormState(day, 'Match ' + (currentNum + 1));
+
+      if (!scriptUrl) {
+        showToast(`Saved ${matchNo} locally (link Apps Script in Live & Excel tab for Live Sheet).`);
       }
-
-      squadState = squadState.map(p => createPlayerState(p.name));
-      activeIndex = 0;
-      rosterFilter = 'all';
-
-      showToast(`Saved ${matchNo}! Opening Review...`);
       switchView('matchRev');
     }
 
@@ -1472,7 +1893,7 @@
 
       if (!historyLogs || historyLogs.length === 0) {
         listEl.innerHTML = '';
-        content.innerHTML = `<div class="empty-state">No matches logged yet. Fill a match in <strong>Log Match</strong> to open its WhatsApp-style Match Review here.</div>`;
+        content.innerHTML = `<div class="empty-state">No matches logged yet. Fill a match in <strong>Log Match</strong> to view its Match Review here.</div>`;
         return;
       }
 
@@ -1499,7 +1920,6 @@
       }
       window._renderedMatches = matches;
 
-      // WhatsApp-style Match Thread Selector List
       listEl.innerHTML = matches.map((m, mIdx) => {
         const mNet = m.players.reduce((s, p) => s + p.netImpact, 0);
         const mNum = m.matchNo.replace(/\D/g, '') || 'M';
@@ -1807,6 +2227,74 @@
       renderDayFeedback();
     }
 
+    // ==========================================
+    // LIVE GOOGLE SHEET SYNC (Manual + Auto-Poll)
+    // ==========================================
+    async function syncFromSheet(manual = false) {
+      const scriptUrl = getScriptUrl();
+      if (!scriptUrl) {
+        if (manual) {
+          switchView('data');
+          showToast('Paste your Google Apps Script /exec URL to enable Live Sheet sync.', true);
+        }
+        return;
+      }
+      if (isSyncing) return;
+      isSyncing = true;
+      const btn = document.getElementById('syncBtn');
+      if (manual && btn) btn.textContent = 'Syncing...';
+
+      try {
+        const res = await fetch(scriptUrl, { method: 'GET' });
+        const data = await res.json();
+        isSyncing = false;
+        if (btn) btn.textContent = '↻ Sync';
+
+        if (!data.success) throw new Error(data.error || 'Sync failed');
+
+        if (data.sheetUrl) {
+          liveSheetUrl = data.sheetUrl;
+          localStorage.setItem(SHEET_URL_KEY, liveSheetUrl);
+          updateLiveBadgeUI();
+        }
+
+        if (Array.isArray(data.historyLogs)) {
+          historyLogs = data.historyLogs;
+          saveHistory();
+        }
+
+        if (Array.isArray(data.players) && data.players.length > 0) {
+          const existingNames = new Set(squadState.map(p => p.name.toLowerCase()));
+          data.players.forEach(nm => {
+            if (!existingNames.has(nm.toLowerCase())) {
+              squadState.push(createPlayerState(nm));
+            }
+          });
+        }
+
+        const hasDraft = Boolean(localStorage.getItem(DRAFT_KEY));
+        if (!hasDraft && data.suggestedDay && data.suggestedMatchNo) {
+          document.getElementById('daySelect').value = data.suggestedDay;
+          const matchSel = document.getElementById('matchSelect');
+          if ([...matchSel.options].some(o => o.value === data.suggestedMatchNo)) {
+            matchSel.value = data.suggestedMatchNo;
+          }
+        }
+
+        if (currentView === 'matchRev') renderMatchReviews();
+        else if (currentView === 'dayRev') renderDayFeedback();
+        else renderLogView();
+
+        if (manual) {
+          showToast(`Synced live with Google Sheet (${historyLogs.length} player logs).`);
+        }
+      } catch (err) {
+        isSyncing = false;
+        if (btn) btn.textContent = '↻ Sync';
+        if (manual) showToast(err.message || 'Live Sheet sync error.', true);
+      }
+    }
+
     // =========================================================================
     // ZERO-DEPENDENCY MULTI-SHEET EXCEL (.XLSX) GENERATOR
     // =========================================================================
@@ -2110,8 +2598,17 @@
       }
     } catch (e) {}
 
+    updateLiveBadgeUI();
     updateMatchBadge();
     renderLogView();
+
+    // Initial live sync + 12-second background polling
+    if (getScriptUrl()) {
+      syncFromSheet(false);
+    }
+    setInterval(() => {
+      if (!document.hidden && getScriptUrl()) syncFromSheet(false);
+    }, 12000);
   </script>
 </body>
 </html>
