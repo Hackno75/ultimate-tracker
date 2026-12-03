@@ -60,51 +60,50 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease
 
-      - name: Prepare Release Signing Key
-        id: prep_key
+      - name: Align & Sign Release APK
         env:
           SECRET_KEY: ${{ secrets.SIGNING_KEY }}
           SECRET_ALIAS: ${{ secrets.ALIAS }}
           SECRET_STORE_PASS: ${{ secrets.KEY_STORE_PASSWORD }}
           SECRET_KEY_PASS: ${{ secrets.KEY_PASSWORD }}
         run: |
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          BUILD_TOOLS=$(ls -d "$SDK_ROOT/build-tools/"* | sort -V | tail -n 1)
+          echo "Using Android build-tools: $BUILD_TOOLS"
+
           if [ -n "$SECRET_KEY" ]; then
-            echo "signing_key=$SECRET_KEY" >> "$GITHUB_OUTPUT"
-            echo "alias=${SECRET_ALIAS:-goosebumps}" >> "$GITHUB_OUTPUT"
-            echo "store_pass=$SECRET_STORE_PASS" >> "$GITHUB_OUTPUT"
-            echo "key_pass=${SECRET_KEY_PASS:-$SECRET_STORE_PASS}" >> "$GITHUB_OUTPUT"
+            echo "$SECRET_KEY" | base64 -d > goosebumps-release.jks
+            KEY_ALIAS="${SECRET_ALIAS:-goosebumps}"
+            STORE_PASS="$SECRET_STORE_PASS"
+            KEY_PASS="${SECRET_KEY_PASS:-$SECRET_STORE_PASS}"
           else
+            KEY_ALIAS="goosebumps"
+            STORE_PASS="Goosebumps2026"
+            KEY_PASS="Goosebumps2026"
             keytool -genkeypair -v \
               -keystore goosebumps-release.jks \
-              -alias goosebumps \
+              -alias "$KEY_ALIAS" \
               -keyalg RSA \
               -keysize 2048 \
               -validity 10000 \
-              -storepass "Goosebumps2026" \
-              -keypass "Goosebumps2026" \
-              -dname "CN=Goosebumps Ultimate, OU=Ultimate Frisbee, O=Goosebumps Ultimate, L=Secunderabad, ST=Telangana, C=IN"
-            KEY_B64=$(base64 -w 0 goosebumps-release.jks)
-            echo "::add-mask::$KEY_B64"
-            echo "signing_key=$KEY_B64" >> "$GITHUB_OUTPUT"
-            echo "alias=goosebumps" >> "$GITHUB_OUTPUT"
-            echo "store_pass=Goosebumps2026" >> "$GITHUB_OUTPUT"
-            echo "key_pass=Goosebumps2026" >> "$GITHUB_OUTPUT"
+              -storepass "$STORE_PASS" \
+              -keypass "$KEY_PASS" \
+              -dname "CN=Goosebumps Ultimate, OU=Ultimate Frisbee, O=Goosebumps Ultimate, L=Hyderabad, ST=Telangana, C=IN"
           fi
 
-      - name: Sign Release APK
-        id: sign_app
-        uses: r0adkll/sign-android-release@v1
-        with:
-          releaseDirectory: android/app/build/outputs/apk/release
-          signingKeyBase64: ${{ steps.prep_key.outputs.signing_key }}
-          alias: ${{ steps.prep_key.outputs.alias }}
-          keyStorePassword: ${{ steps.prep_key.outputs.store_pass }}
-          keyPassword: ${{ steps.prep_key.outputs.key_pass }}
-
-      - name: Rename Signed Release APK
-        run: |
+          UNSIGNED_APK=$(find android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
           mkdir -p release-output
-          cp "${{ steps.sign_app.outputs.signedReleaseFile }}" release-output/Ultimate-Tracker-Goosebumps-Release.apk
+
+          "$BUILD_TOOLS/zipalign" -v -p 4 "$UNSIGNED_APK" release-output/app-aligned.apk
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks goosebumps-release.jks \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass "pass:$STORE_PASS" \
+            --key-pass "pass:$KEY_PASS" \
+            --out release-output/Ultimate-Tracker-Goosebumps-Release.apk \
+            release-output/app-aligned.apk
+
+          "$BUILD_TOOLS/apksigner" verify release-output/Ultimate-Tracker-Goosebumps-Release.apk
 
       - name: Upload Ultimate-Tracker-Goosebumps-Release.apk
         uses: actions/upload-artifact@v4
