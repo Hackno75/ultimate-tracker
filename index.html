@@ -65,7 +65,7 @@
       width: 100%;
       max-width: 640px;
       margin: 0 auto;
-      padding: 0 12px;
+      padding: 0 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -74,18 +74,18 @@
     .brand-left {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
       min-width: 0;
     }
     .brand-icon {
-      width: 34px;
-      height: 34px;
-      border-radius: 9px;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
       border: 1.5px solid var(--crimson);
       flex-shrink: 0;
     }
     .brand-titles h1 {
-      font-size: 0.96rem;
+      font-size: 0.92rem;
       font-weight: 800;
       color: #ffffff;
       line-height: 1.15;
@@ -101,12 +101,12 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      font-size: 0.65rem;
+      font-size: 0.64rem;
       font-weight: 800;
       color: #6ee7b7;
       background: rgba(16, 185, 129, 0.16);
       border: 1px solid rgba(16, 185, 129, 0.45);
-      padding: 1px 7px;
+      padding: 1px 6px;
       border-radius: 10px;
       text-decoration: none;
       white-space: nowrap;
@@ -137,37 +137,56 @@
     .topbar-actions {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
       flex-shrink: 0;
     }
     .pill-status {
-      font-size: 0.69rem;
+      font-size: 0.68rem;
       font-weight: 700;
-      padding: 5px 7px;
+      padding: 5px 6px;
       border-radius: 8px;
       background: var(--card);
       border: 1px solid var(--border);
       color: #cbd5e1;
+      white-space: nowrap;
     }
+    .submit-top-btn {
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      border: none;
+      background: var(--wa-green);
+      color: #052e16;
+      white-space: nowrap;
+    }
+    .submit-top-btn.edit-mode {
+      background: var(--amber);
+      color: #1c1917;
+    }
+    .submit-top-btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .sync-top-btn {
-      font-size: 0.71rem;
+      font-size: 0.7rem;
       font-weight: 800;
-      padding: 5px 8px;
+      padding: 5px 7px;
       border-radius: 8px;
       cursor: pointer;
       border: 1px solid rgba(59, 130, 246, 0.5);
       background: rgba(59, 130, 246, 0.18);
       color: #93c5fd;
+      white-space: nowrap;
     }
     .reset-top-btn {
-      font-size: 0.71rem;
+      font-size: 0.7rem;
       font-weight: 800;
-      padding: 5px 8px;
+      padding: 5px 7px;
       border-radius: 8px;
       cursor: pointer;
       border: 1px solid rgba(230, 57, 70, 0.55);
       background: rgba(230, 57, 70, 0.18);
       color: #fca5a5;
+      white-space: nowrap;
     }
 
     /* Native App Bottom Navigation Bar */
@@ -324,7 +343,7 @@
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 11px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .filter-pills {
       display: flex;
@@ -421,29 +440,6 @@
       white-space: nowrap;
       cursor: pointer;
     }
-
-    /* Upper Submit Bar */
-    .upper-submit-wrap {
-      margin-bottom: 12px;
-    }
-    .primary-submit-btn {
-      width: 100%;
-      padding: 13px 15px;
-      border-radius: 12px;
-      border: none;
-      background: var(--wa-green);
-      color: #052e16;
-      font-size: 0.96rem;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 6px 18px rgba(37, 211, 102, 0.25);
-    }
-    .primary-submit-btn.edit-mode {
-      background: var(--amber);
-      color: #1c1917;
-      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.28);
-    }
-    .primary-submit-btn:disabled { opacity: 0.55; cursor: not-allowed; }
 
     /* Active Player Focused Card */
     .player-card {
@@ -979,6 +975,7 @@
       </div>
       <div class="topbar-actions">
         <span class="pill-status" id="rosterCount">Rem: 17</span>
+        <button type="button" class="submit-top-btn" id="submitBtn" onclick="submitMatch()">Submit</button>
         <button type="button" class="sync-top-btn" id="syncBtn" onclick="syncFromSheet(true)">↻ Sync</button>
         <button type="button" class="reset-top-btn" onclick="openResetModal()">Reset</button>
       </div>
@@ -1109,11 +1106,6 @@
         <input type="text" id="newPlayerInput" placeholder="Add sub / extra player name..." />
         <button type="button" onclick="addExtraPlayer()">+ Add</button>
       </div>
-    </div>
-
-    <!-- Submit Button Moved Up Above Player Stats -->
-    <div class="upper-submit-wrap">
-      <button type="button" class="primary-submit-btn" id="submitBtn" onclick="submitMatch()">✓ Submit Match to Live Sheet</button>
     </div>
 
     <div id="activePlayerContainer"></div>
@@ -1398,11 +1390,11 @@
         document.getElementById('editingBannerText').textContent = `Editing ${d} — ${m} (updates Live Sheet on save)`;
         banner.classList.add('show');
         btn.classList.add('edit-mode');
-        btn.textContent = `✓ Update ${m} in Live Sheet`;
+        btn.textContent = 'Update';
       } else {
         banner.classList.remove('show');
         btn.classList.remove('edit-mode');
-        btn.textContent = '✓ Submit Match to Live Sheet';
+        btn.textContent = 'Submit';
       }
     }
 
@@ -1647,7 +1639,6 @@
     }
 
     function renderLogView() {
-      // Preserve any half-typed custom tag text before re-rendering the active player card
       const prevStrInput = document.getElementById('customStrInput');
       const prevLackInput = document.getElementById('customLackInput');
       const savedStrDraftText = prevStrInput ? prevStrInput.value : '';
@@ -1894,7 +1885,6 @@
         loggedByName.set(row.playerName.toLowerCase(), row);
       });
 
-      // Ensure any extra/sub players from that match exist in squadState
       const existingNames = new Set(squadState.map(p => p.name.toLowerCase()));
       m.players.forEach(row => {
         if (!existingNames.has(row.playerName.toLowerCase())) {
@@ -1957,7 +1947,6 @@
       const result = document.getElementById('resultSelect').value;
       const filledCount = playing.filter(p => playerHasData(p)).length;
 
-      // Explicit confirmation prompt so nothing submits until you confirm
       const actionWord = isEditingMatch ? 'Update' : 'Submit';
       const confirmed = confirm(
         `${actionWord} ${day} — ${matchNo} vs. ${opponent} (${result})?\n\n` +
@@ -1968,7 +1957,7 @@
 
       const btn = document.getElementById('submitBtn');
       btn.disabled = true;
-      btn.textContent = isEditingMatch ? 'Updating Live Sheet...' : 'Saving to Live Sheet...';
+      btn.textContent = isEditingMatch ? 'Updating...' : 'Saving...';
 
       const scriptUrl = getScriptUrl();
 
@@ -2017,7 +2006,6 @@
         updateEditingUI();
       }
 
-      // Fallback local save if offline or script URL not connected yet
       const now = new Date();
       const timestamp = now.getFullYear() + '-' +
         String(now.getMonth() + 1).padStart(2, '0') + '-' +
@@ -2473,7 +2461,6 @@
           saveHistory();
         }
 
-        // Only merge new roster players silently without re-rendering an active typing form
         let rosterAdded = false;
         if (Array.isArray(data.players) && data.players.length > 0) {
           const existingNames = new Set(squadState.map(p => p.name.toLowerCase()));
@@ -2485,7 +2472,6 @@
           });
         }
 
-        // Only suggest next Day/Match on initial boot when form is completely untouched
         const hasDraft = Boolean(localStorage.getItem(DRAFT_KEY));
         const formUntouched = !hasDraft && !isEditingMatch && !squadState.some(p => playerHasData(p)) && !document.getElementById('opponentInput').value.trim();
         if (formUntouched && data.suggestedDay && data.suggestedMatchNo) {
@@ -2823,7 +2809,6 @@
     updateMatchBadge();
     renderLogView();
 
-    // Initial live sync + 15-second background polling (only updates Reviews/Day tabs, never interrupts Log Match typing)
     if (getScriptUrl()) {
       syncFromSheet(false);
     }
